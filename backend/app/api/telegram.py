@@ -7,6 +7,7 @@ import re
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import delete, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -493,6 +494,97 @@ async def create_kwork_proposal_draft(
         style=norm_style,
         char_count=len(proposal),
         order_id=saved_id,
+    )
+
+
+class ProjectFileOut(BaseModel):
+    path: str
+    language: str = "text"
+    content: str
+
+
+class FreelanceBuildRequest(BaseModel):
+    order_text: str = Field(..., min_length=10, max_length=8000)
+    project_type: str = Field(default="auto")  # auto | site | bot | miniapp | parser | other
+    proposal_style: str = Field(default="balanced")  # balanced | short | demo_first | expert
+    portfolio_url: str | None = None
+    price_hint: str | None = None
+    deadline_hint: str | None = None
+    extra_notes: str | None = None
+    include_portfolio: bool = True
+    include_demo_in_proposal: bool = True
+    save_to_history: bool = True
+
+
+class FreelanceBuildOut(BaseModel):
+    detected_type: str
+    project_title: str
+    stack_summary: str
+    proposal: str
+    demo_id: str | None = None
+    preview_url: str | None = None
+    files: list[ProjectFileOut]
+    order_id: str | None = None
+
+
+class FreelanceZipFileIn(BaseModel):
+    path: str
+    content: str
+
+
+class FreelanceZipRequest(BaseModel):
+    project_title: str = "kwork-project"
+    files: list[FreelanceZipFileIn]
+
+
+@router.post("/freelance/build", response_model=FreelanceBuildOut)
+async def build_freelance_deliverable(
+    payload: FreelanceBuildRequest,
+    session: AsyncSession = Depends(get_session),
+) -> FreelanceBuildOut:
+    """Build a complete freelance deliverable (hosted site/Mini App or multi-file bot/script) + Kwork bid."""
+    from app.services.freelance_builder import build_freelance_project
+
+    res = await build_freelance_project(
+        session=session,
+        order_text=payload.order_text,
+        project_type=payload.project_type,
+        proposal_style=payload.proposal_style,
+        portfolio_url=payload.portfolio_url,
+        price_hint=payload.price_hint,
+        deadline_hint=payload.deadline_hint,
+        extra_notes=payload.extra_notes,
+        include_portfolio=payload.include_portfolio,
+        include_demo_in_proposal=payload.include_demo_in_proposal,
+        save_to_history=payload.save_to_history,
+    )
+    return FreelanceBuildOut(
+        detected_type=res["detected_type"],
+        project_title=res["project_title"],
+        stack_summary=res["stack_summary"],
+        proposal=res["proposal"],
+        demo_id=res.get("demo_id"),
+        preview_url=res.get("preview_url"),
+        files=[ProjectFileOut(**f) for f in res.get("files") or []],
+        order_id=res.get("order_id"),
+    )
+
+
+@router.post("/freelance/zip")
+async def download_freelance_zip(payload: FreelanceZipRequest) -> Response:
+    """Package generated project files into a downloadable ZIP archive."""
+    from app.services.freelance_builder import build_project_zip
+
+    if not payload.files:
+        raise HTTPException(status_code=400, detail="Нет файлов для упаковки в архив")
+    raw_zip, filename = build_project_zip(
+        payload.project_title,
+        [{"path": f.path, "content": f.content} for f in payload.files],
+    )
+    return Response(
+        content=raw_zip,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 

@@ -166,6 +166,67 @@ class TelegramBotRunner:
                         )
             return
 
+        # 0d. Action: Build full deliverable project / demo from Kwork brief (kwork_build:<order_id>)
+        if cb_data.startswith("kwork_build:"):
+            order_id = cb_data.split(":", 1)[1]
+            try:
+                await client.post(
+                    f"{base_url}/answerCallbackQuery",
+                    json={"callback_query_id": cb_id, "text": "🏗 Собираю проект (сайт / бот / код)..."},
+                )
+            except Exception:
+                pass
+            async with SessionLocal() as session:
+                order = await session.get(TelegramOrder, order_id)
+                if order:
+                    from app.services.freelance_builder import build_freelance_project, build_project_zip
+
+                    res = await build_freelance_project(
+                        session=session,
+                        order_text=order.raw_text,
+                        project_type="auto",
+                        proposal_style="balanced",
+                        save_to_history=False,
+                    )
+                    dtype = res["detected_type"]
+                    title = res["project_title"]
+                    stack = res["stack_summary"]
+                    proposal = res["proposal"]
+                    preview_url = res.get("preview_url")
+                    files = res.get("files") or []
+
+                    preview_line = (
+                        f"🌐 <b>Живой прототип:</b> {html.escape(preview_url)}\n"
+                        if preview_url
+                        else ""
+                    )
+                    file_list = ", ".join(f"<code>{html.escape(f['path'])}</code>" for f in files[:6])
+                    await client.post(
+                        f"{base_url}/sendMessage",
+                        json={
+                            "chat_id": chat_id,
+                            "text": (
+                                f"✅ <b>Проект собран ({html.escape(dtype)})</b>\n"
+                                f"📌 <b>{html.escape(title)}</b>\n"
+                                f"🧩 <i>{html.escape(stack)}</i>\n"
+                                f"{preview_line}"
+                                f"📁 <b>Файлы:</b> {file_list}\n\n"
+                                "<b>Готовый отклик:</b>\n"
+                                f"<pre>{html.escape(proposal)}</pre>"
+                            ),
+                            "parse_mode": "HTML",
+                            "disable_web_page_preview": True,
+                        },
+                    )
+                    if files:
+                        raw_zip, filename = build_project_zip(title, files)
+                        await client.post(
+                            f"{base_url}/sendDocument",
+                            data={"chat_id": str(chat_id), "caption": f"📦 Исходники: {title}"},
+                            files={"document": (filename, raw_zip, "application/zip")},
+                        )
+            return
+
         # 0. Action: Trigger test lead from button
         if cb_data == "cmd:test_lead":
             try:
@@ -436,6 +497,9 @@ class TelegramBotRunner:
                 [
                     {"text": "🛠 Экспертно", "callback_data": f"kwork_regen:{order_id}:expert"},
                     {"text": "✨ Деловой", "callback_data": f"kwork_regen:{order_id}:balanced"},
+                ],
+                [
+                    {"text": "🏗 Собрать сайт / бота / архив", "callback_data": f"kwork_build:{order_id}"},
                 ],
                 [
                     {"text": "🔄 Новая заявка", "callback_data": "cmd:kwork"},

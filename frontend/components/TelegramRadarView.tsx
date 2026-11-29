@@ -7,7 +7,9 @@ import {
   Bot,
   Check,
   Clock,
+  Code2,
   Copy,
+  Download,
   Edit3,
   ExternalLink,
   Eye,
@@ -112,16 +114,33 @@ export default function TelegramRadarView({
   const [orderSourceFilter, setOrderSourceFilter] = useState<"all" | "kwork" | "fl" | "telegram">("all");
   const [syncingExternal, setSyncingExternal] = useState(false);
 
-  // Kwork quick proposal builder
+  // Kwork / Freelance full project constructor (sites, bots, mini apps, parsers, bids)
   const [showKworkBuilder, setShowKworkBuilder] = useState(true);
   const [kworkOrderText, setKworkOrderText] = useState("");
+  const [projectType, setProjectType] = useState<"auto" | "site" | "bot" | "miniapp" | "parser" | "other">("auto");
   const [kworkStyle, setKworkStyle] = useState<"balanced" | "short" | "demo_first" | "expert">("balanced");
   const [kworkPriceHint, setKworkPriceHint] = useState("");
   const [kworkDeadlineHint, setKworkDeadlineHint] = useState("");
+  const [kworkExtraNotes, setKworkExtraNotes] = useState("");
   const [kworkIncludePortfolio, setKworkIncludePortfolio] = useState(true);
+  const [kworkIncludeDemoLink, setKworkIncludeDemoLink] = useState(true);
   const [kworkDraft, setKworkDraft] = useState("");
+  const [builtProject, setBuiltProject] = useState<{
+    detected_type: "site" | "bot" | "miniapp" | "parser" | "other";
+    project_title: string;
+    stack_summary: string;
+    demo_id?: string | null;
+    preview_url?: string | null;
+    files: Array<{ path: string; language: string; content: string }>;
+  } | null>(null);
+  const [selectedFileIndex, setSelectedFileIndex] = useState(0);
+  const [resultTab, setResultTab] = useState<"project" | "proposal">("project");
+  const [refinePrompt, setRefinePrompt] = useState("");
+  const [refiningDemo, setRefiningDemo] = useState(false);
+  const [previewNonce, setPreviewNonce] = useState(0);
   const [generatingKworkDraft, setGeneratingKworkDraft] = useState(false);
   const [copiedKworkDraft, setCopiedKworkDraft] = useState(false);
+  const [copiedFile, setCopiedFile] = useState(false);
 
   // Timer loop for countdowns
   useEffect(() => {
@@ -229,6 +248,112 @@ export default function TelegramRadarView({
     }
   };
 
+  const handleBuildFreelanceProject = async () => {
+    const cleanText = kworkOrderText.trim();
+    if (cleanText.length < 10) {
+      showToast("Вставь ТЗ / текст заявки (от 10 символов)", "error");
+      return;
+    }
+    setGeneratingKworkDraft(true);
+    triggerHaptic("medium");
+    try {
+      const res = await api.buildFreelanceProject({
+        order_text: cleanText,
+        project_type: projectType,
+        proposal_style: kworkStyle,
+        portfolio_url: portfolioInput || undefined,
+        price_hint: kworkPriceHint.trim() || undefined,
+        deadline_hint: kworkDeadlineHint.trim() || undefined,
+        extra_notes: kworkExtraNotes.trim() || undefined,
+        include_portfolio: kworkIncludePortfolio,
+        include_demo_in_proposal: kworkIncludeDemoLink,
+        save_to_history: true,
+      });
+      setBuiltProject({
+        detected_type: res.detected_type,
+        project_title: res.project_title,
+        stack_summary: res.stack_summary,
+        demo_id: res.demo_id,
+        preview_url: res.preview_url,
+        files: res.files || [],
+      });
+      setSelectedFileIndex(0);
+      setKworkDraft(res.proposal);
+      setCopiedKworkDraft(false);
+      setResultTab("project");
+      setPreviewNonce((n) => n + 1);
+      await loadData();
+      showToast(
+        res.preview_url
+          ? "Проект собран: живой сайт/демо и отклик готовы!"
+          : `Проект (${res.detected_type}) и отклик готовы!`,
+        "success"
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Не удалось собрать проект", "error");
+    } finally {
+      setGeneratingKworkDraft(false);
+    }
+  };
+
+  const handleRefineBuiltDemo = async () => {
+    if (!builtProject?.demo_id || !refinePrompt.trim()) return;
+    setRefiningDemo(true);
+    triggerHaptic("medium");
+    try {
+      const updated = await api.refineDemo(builtProject.demo_id, refinePrompt.trim());
+      setBuiltProject((prev) => {
+        if (!prev) return prev;
+        const nextFiles = prev.files.map((f) =>
+          f.path === "index.html" ? { ...f, content: updated.html } : f
+        );
+        return { ...prev, files: nextFiles };
+      });
+      setPreviewNonce((n) => n + 1);
+      setRefinePrompt("");
+      showToast("Макет докручен по вашему промту!", "success");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Ошибка AI-докрутки", "error");
+    } finally {
+      setRefiningDemo(false);
+    }
+  };
+
+  const handleDownloadBuiltZip = async () => {
+    if (!builtProject || !builtProject.files.length) return;
+    try {
+      const { blob, filename } = await api.downloadFreelanceZip(
+        builtProject.project_title,
+        builtProject.files.map((f) => ({ path: f.path, content: f.content }))
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Архив ${filename} скачан`, "success");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Ошибка скачивания архива", "error");
+    }
+  };
+
+  const handleCopyActiveFile = async () => {
+    const file = builtProject?.files?.[selectedFileIndex];
+    if (!file) return;
+    try {
+      await navigator.clipboard.writeText(file.content);
+      setCopiedFile(true);
+      triggerHaptic("light");
+      showToast(`Файл ${file.path} скопирован`, "success");
+      setTimeout(() => setCopiedFile(false), 2000);
+    } catch {
+      showToast("Выделите код и скопируйте вручную", "error");
+    }
+  };
+
   const handleGenerateKworkDraft = async (overrideStyle?: "balanced" | "short" | "demo_first" | "expert") => {
     const cleanText = kworkOrderText.trim();
     if (cleanText.length < 10) {
@@ -252,6 +377,7 @@ export default function TelegramRadarView({
         save_to_history: true,
       });
       setKworkDraft(res.proposal);
+      setResultTab("proposal");
       setCopiedKworkDraft(false);
       await loadData();
       showToast("Отклик готов — можно скопировать и отправить на Kwork!", "success");
@@ -1000,17 +1126,19 @@ export default function TelegramRadarView({
       {/* Tab 1: Orders Feed */}
       {tab === "orders" && (
         <div className="space-y-4">
-          {/* Quick Kwork Bid Constructor */}
+          {/* Universal Freelance & Kwork Project Constructor */}
           <div className="rounded-2xl border border-amber-500/25 bg-[#1B1D24] p-4 shadow-lg">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300 text-sm">
-                  🎯
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300 text-base">
+                  ⚡
                 </span>
                 <div>
-                  <h3 className="text-sm font-bold text-white">Быстрый конструктор отклика (Kwork / FL)</h3>
+                  <h3 className="text-sm font-bold text-white">
+                    Конструктор проектов для Kwork и фриланса (Сайты · Боты · Mini App · Парсеры)
+                  </h3>
                   <p className="text-[11px] text-slate-400">
-                    Вставь текст заявки — Радар разберёт ТЗ и соберёт готовый отклик без воды в 1 клик
+                    Вставь ТЗ заказчика — Радар соберёт готовый сайт/бота/скрипт + архив/демо-ссылку и отклик
                   </p>
                 </div>
               </div>
@@ -1024,126 +1152,343 @@ export default function TelegramRadarView({
             </div>
 
             {showKworkBuilder && (
-              <div className="mt-3 grid gap-3 lg:grid-cols-2">
-                <div className="space-y-2.5">
+              <div className="mt-4 grid gap-4 lg:grid-cols-12">
+                {/* Left: Input Brief + Options */}
+                <div className="space-y-3 lg:col-span-5">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-300">
+                      Тип результата
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          { id: "auto", label: "✨ Авто" },
+                          { id: "site", label: "🌐 Сайт / Лендинг" },
+                          { id: "bot", label: "🤖 Telegram-бот" },
+                          { id: "miniapp", label: "📱 Mini App" },
+                          { id: "parser", label: "🕷 Парсер" },
+                          { id: "other", label: "⚙️ Скрипт / другое" },
+                        ] as const
+                      ).map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setProjectType(t.id)}
+                          className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                            projectType === t.id
+                              ? "bg-brand-500 text-white"
+                              : "border border-white/10 bg-[#242731] text-slate-300 hover:text-white"
+                          }`}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   <textarea
                     rows={5}
                     value={kworkOrderText}
                     onChange={(e) => setKworkOrderText(e.target.value)}
-                    placeholder="Вставь сюда описание проекта с Kwork (что нужно заказчику, бюджет, требования)..."
+                    placeholder="Вставь ТЗ / текст заявки с Kwork, FL или Telegram-чата (что нужно сделать: сайт, бота, парсер, мини-приложение)..."
                     className="input w-full resize-y text-xs leading-relaxed"
                   />
 
-                  <div className="flex flex-wrap gap-1.5">
-                    {(
-                      [
-                        { id: "balanced", label: "Деловой" },
-                        { id: "short", label: "Короткий" },
-                        { id: "demo_first", label: "🎨 С мини-демо" },
-                        { id: "expert", label: "🛠 Экспертный" },
-                      ] as const
-                    ).map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setKworkStyle(item.id)}
-                        className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
-                          kworkStyle === item.id
-                            ? "bg-amber-500 text-black"
-                            : "border border-white/10 bg-[#242731] text-slate-300 hover:text-white"
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
+                  <input
+                    value={kworkExtraNotes}
+                    onChange={(e) => setKworkExtraNotes(e.target.value)}
+                    placeholder="Доп. уточнения (напр. aiogram 3, тёмная тема, оплата ЮKassa)"
+                    className="input w-full text-xs"
+                  />
+
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-300">
+                      Стиль отклика
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          { id: "balanced", label: "Деловой" },
+                          { id: "short", label: "Короткий" },
+                          { id: "demo_first", label: "🎨 С мини-демо" },
+                          { id: "expert", label: "🛠 Экспертный" },
+                        ] as const
+                      ).map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setKworkStyle(item.id)}
+                          className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                            kworkStyle === item.id
+                              ? "bg-amber-500 text-black"
+                              : "border border-white/10 bg-[#242731] text-slate-300 hover:text-white"
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
                     <input
                       value={kworkPriceHint}
                       onChange={(e) => setKworkPriceHint(e.target.value)}
-                      placeholder="Бюджет (необяз., напр. 5 000 ₽)"
+                      placeholder="Бюджет (необяз.)"
                       className="input text-xs"
                     />
                     <input
                       value={kworkDeadlineHint}
                       onChange={(e) => setKworkDeadlineHint(e.target.value)}
-                      placeholder="Срок (необяз., напр. 2 дня)"
+                      placeholder="Срок (необяз.)"
                       className="input text-xs"
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                    <label className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-300">
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={kworkIncludeDemoLink}
+                        onChange={(e) => setKworkIncludeDemoLink(e.target.checked)}
+                        className="rounded border-white/15"
+                      />
+                      <span>Вшить демо-ссылку в отклик</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={kworkIncludePortfolio}
                         onChange={(e) => setKworkIncludePortfolio(e.target.checked)}
                         className="rounded border-white/15"
                       />
-                      <span>Добавить ссылку на портфолио</span>
+                      <span>Портфолио</span>
                     </label>
+                  </div>
 
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={handleBuildFreelanceProject}
+                      disabled={generatingKworkDraft || kworkOrderText.trim().length < 10}
+                      className="btn-primary flex-1 justify-center text-xs"
+                    >
+                      {generatingKworkDraft ? <Spinner size={13} /> : <Sparkles size={13} />}
+                      Собрать проект + отклик
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleGenerateKworkDraft()}
                       disabled={generatingKworkDraft || kworkOrderText.trim().length < 10}
-                      className="btn-primary text-xs"
+                      className="btn-ghost border border-white/10 text-xs"
                     >
-                      {generatingKworkDraft ? <Spinner size={13} /> : <Sparkles size={13} />}
-                      Собрать отклик
+                      Только отклик
                     </button>
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#14161D] p-3">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="text-[11px] font-semibold text-slate-300">
-                      Готовый отклик {kworkDraft ? `(${kworkDraft.length} симв.)` : ""}
-                    </span>
+                {/* Right: Result Tabs (Built Project Preview/Code + Proposal) */}
+                <div className="flex flex-col rounded-xl border border-white/10 bg-[#14161D] p-3.5 lg:col-span-7">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
                     <div className="flex items-center gap-1.5">
-                      {kworkDraft && (
-                        <>
+                      <button
+                        type="button"
+                        onClick={() => setResultTab("project")}
+                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                          resultTab === "project"
+                            ? "bg-brand-500 text-white"
+                            : "bg-white/[0.04] text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        <Code2 size={13} />
+                        Собранный проект {builtProject ? `(${builtProject.detected_type})` : ""}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setResultTab("proposal")}
+                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                          resultTab === "proposal"
+                            ? "bg-amber-500 text-black font-bold"
+                            : "bg-white/[0.04] text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        <MessageSquare size={13} />
+                        Отклик {kworkDraft ? `(${kworkDraft.length})` : ""}
+                      </button>
+                    </div>
+
+                    {builtProject && (
+                      <div className="flex items-center gap-1.5">
+                        {builtProject.preview_url && (
+                          <a
+                            href={builtProject.preview_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                          >
+                            <ExternalLink size={12} />
+                            Открыть демо
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={handleDownloadBuiltZip}
+                          className="flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/10"
+                        >
+                          <Download size={12} />
+                          Скачать ZIP
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {resultTab === "project" ? (
+                    builtProject ? (
+                      <div className="flex flex-1 flex-col gap-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-[#1B1E28] px-3 py-2 text-xs">
+                          <div>
+                            <p className="font-bold text-white">{builtProject.project_title}</p>
+                            <p className="text-[11px] text-slate-400">{builtProject.stack_summary}</p>
+                          </div>
+                          {builtProject.preview_url && (
+                            <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+                              Live URL готов
+                            </span>
+                          )}
+                        </div>
+
+                        {builtProject.preview_url && (
+                          <div className="space-y-2">
+                            <div className="overflow-hidden rounded-xl border border-white/10 bg-black">
+                              <iframe
+                                key={`${builtProject.preview_url}-${previewNonce}`}
+                                src={`${builtProject.preview_url}?preview=1&v=${previewNonce}`}
+                                title={builtProject.project_title}
+                                className="h-[300px] w-full bg-white"
+                              />
+                            </div>
+                            {builtProject.demo_id && (
+                              <div className="flex gap-2">
+                                <input
+                                  value={refinePrompt}
+                                  onChange={(e) => setRefinePrompt(e.target.value)}
+                                  placeholder="Докрутить AI-правкой (напр. «Сделай акцент оранжевым и добавь калькулятор цены»)"
+                                  className="input flex-1 text-xs"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={handleRefineBuiltDemo}
+                                  disabled={refiningDemo || !refinePrompt.trim()}
+                                  className="btn-secondary whitespace-nowrap text-xs"
+                                >
+                                  {refiningDemo ? <Spinner size={12} /> : <Sparkles size={12} />}
+                                  Докрутить
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {builtProject.files.length > 0 && (
+                          <div className="flex flex-1 flex-col gap-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex flex-wrap gap-1">
+                                {builtProject.files.map((f, idx) => (
+                                  <button
+                                    key={`${f.path}-${idx}`}
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedFileIndex(idx);
+                                      setCopiedFile(false);
+                                    }}
+                                    className={`rounded-md px-2.5 py-1 font-mono text-[11px] transition ${
+                                      selectedFileIndex === idx
+                                        ? "bg-brand-500/25 text-brand-200 border border-brand-500/40"
+                                        : "border border-white/10 bg-[#242731] text-slate-400 hover:text-white"
+                                    }`}
+                                  >
+                                    {f.path}
+                                  </button>
+                                ))}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={handleCopyActiveFile}
+                                className="flex items-center gap-1 rounded-md border border-white/10 bg-[#242731] px-2.5 py-1 text-[11px] text-slate-200 hover:text-white"
+                              >
+                                {copiedFile ? <Check size={12} /> : <Copy size={12} />}
+                                {copiedFile ? "Скопировано" : "Копировать файл"}
+                              </button>
+                            </div>
+                            <textarea
+                              rows={builtProject.preview_url ? 6 : 12}
+                              value={builtProject.files[selectedFileIndex]?.content || ""}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setBuiltProject((prev) => {
+                                  if (!prev) return prev;
+                                  const nextFiles = prev.files.map((f, i) =>
+                                    i === selectedFileIndex ? { ...f, content: val } : f
+                                  );
+                                  return { ...prev, files: nextFiles };
+                                });
+                              }}
+                              spellCheck={false}
+                              className="input w-full flex-1 resize-y bg-[#0B0D12] font-mono text-[11px] leading-relaxed text-slate-200"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 p-8 text-center">
+                        <Code2 size={28} className="text-slate-600" />
+                        <p className="mt-2.5 text-xs font-semibold text-slate-300">
+                          Вставьте текст заявки слева и нажмите «Собрать проект + отклик»
+                        </p>
+                        <p className="mt-1 max-w-md text-[11px] text-slate-500">
+                          Для сайтов и Mini App соберётся живой хостинг-прототип с AI-редактором; для ботов, парсеров и скриптов — полный проект с кодом, requirements.txt и ZIP-архивом.
+                        </p>
+                      </div>
+                    )
+                  ) : (
+                    <div className="flex flex-1 flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] text-slate-400">
+                          Текст готов к отправке на Kwork / FL / Telegram
+                        </span>
+                        <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => handleGenerateKworkDraft("short")}
-                            disabled={generatingKworkDraft}
+                            disabled={generatingKworkDraft || kworkOrderText.trim().length < 10}
                             className="rounded-md border border-white/10 bg-[#242731] px-2 py-1 text-[10px] text-slate-300 hover:text-white"
                           >
                             Короче
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleGenerateKworkDraft("demo_first")}
-                            disabled={generatingKworkDraft}
-                            className="rounded-md border border-white/10 bg-[#242731] px-2 py-1 text-[10px] text-amber-300 hover:text-amber-200"
+                            onClick={handleCopyKworkDraft}
+                            disabled={!kworkDraft.trim()}
+                            className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                              copiedKworkDraft
+                                ? "bg-emerald-500 text-white"
+                                : "bg-brand-500/20 text-brand-300 hover:bg-brand-500/30 disabled:opacity-40"
+                            }`}
                           >
-                            С мини-демо
+                            {copiedKworkDraft ? <Check size={12} /> : <Copy size={12} />}
+                            {copiedKworkDraft ? "Скопировано" : "Скопировать"}
                           </button>
-                        </>
-                      )}
-                      <button
-                        type="button"
-                        onClick={handleCopyKworkDraft}
-                        disabled={!kworkDraft.trim()}
-                        className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
-                          copiedKworkDraft
-                            ? "bg-emerald-500 text-white"
-                            : "bg-brand-500/20 text-brand-300 hover:bg-brand-500/30 disabled:opacity-40"
-                        }`}
-                      >
-                        {copiedKworkDraft ? <Check size={12} /> : <Copy size={12} />}
-                        {copiedKworkDraft ? "Скопировано" : "Скопировать"}
-                      </button>
+                        </div>
+                      </div>
+                      <textarea
+                        rows={11}
+                        value={kworkDraft}
+                        onChange={(e) => setKworkDraft(e.target.value)}
+                        placeholder="Здесь появится готовый отклик — с отсылкой к собранному демо или архитектуре проекта."
+                        className="input w-full flex-1 resize-y bg-[#0F1117] text-xs leading-relaxed"
+                      />
                     </div>
-                  </div>
-                  <textarea
-                    rows={7}
-                    value={kworkDraft}
-                    onChange={(e) => setKworkDraft(e.target.value)}
-                    placeholder="Здесь появится готовый отклик — его можно сразу отредактировать и скопировать на Kwork."
-                    className="input w-full flex-1 resize-y text-xs leading-relaxed bg-[#0F1117]"
-                  />
+                  )}
                 </div>
               </div>
             )}

@@ -1774,3 +1774,92 @@ async def test_kwork_proposal_builder_endpoint_and_fallback(client, monkeypatch)
         assert rows[0].status == "draft"
         await session.execute(delete(TelegramOrder))
         await session.commit()
+
+
+@pytest.mark.asyncio
+async def test_freelance_project_constructor_site_bot_and_zip(client, monkeypatch):
+    """Universal constructor builds hosted DemoSite for sites, multi-file code for bots, and safe ZIPs."""
+    import io
+    import zipfile
+    from sqlalchemy import delete, select
+
+    from app.models import DemoSite, Lead, TelegramOrder
+    from app.services.freelance_builder import detect_project_type
+
+    assert detect_project_type("Нужен лендинг для стоматологии в Москве") == "site"
+    assert detect_project_type("Сделать Telegram Mini App магазин цветов") == "miniapp"
+    assert detect_project_type("Разработать телеграм-бота для записи клиентов на aiogram") == "bot"
+    assert detect_project_type("Нужен парсер товаров и цен с маркетплейса в Excel") == "parser"
+
+    async with SessionLocal() as session:
+        await session.execute(delete(TelegramOrder))
+        await session.execute(delete(DemoSite))
+        await session.execute(delete(Lead))
+        await session.commit()
+
+    # 1. Site / Mini App build via fallback HTML -> creates DemoSite + live preview_url + weaves into proposal
+    monkeypatch.setattr("app.services.freelance_builder.ask_ai", AsyncMock(side_effect=RuntimeError("offline")))
+    monkeypatch.setattr("app.services.telegram_service.ask_ai", AsyncMock(side_effect=RuntimeError("offline")))
+
+    res_site = await client.post(
+        "/api/telegram/freelance/build",
+        json={
+            "order_text": "Нужен современный лендинг для автосервиса с калькулятором и формой записи.",
+            "project_type": "auto",
+            "proposal_style": "demo_first",
+            "include_demo_in_proposal": True,
+        },
+    )
+    assert res_site.status_code == 200
+    site_data = res_site.json()
+    assert site_data["detected_type"] == "site"
+    assert site_data["demo_id"]
+    assert "/demo/" in site_data["preview_url"]
+    assert site_data["preview_url"] in site_data["proposal"]
+    assert any(f["path"] == "index.html" and "<!DOCTYPE html>" in f["content"] for f in site_data["files"])
+
+    # 2. Telegram bot build -> creates multi-file aiogram project
+    monkeypatch.setattr("app.services.freelance_builder.ask_ai_json", AsyncMock(side_effect=RuntimeError("offline")))
+    res_bot = await client.post(
+        "/api/telegram/freelance/build",
+        json={
+            "order_text": "Сделать телеграм-бота для салона красоты: запись, прайс, уведомление админу.",
+            "project_type": "auto",
+            "proposal_style": "balanced",
+        },
+    )
+    assert res_bot.status_code == 200
+    bot_data = res_bot.json()
+    assert bot_data["detected_type"] == "bot"
+    assert bot_data["demo_id"] is None
+    file_paths = [f["path"] for f in bot_data["files"]]
+    assert "bot.py" in file_paths
+    assert "requirements.txt" in file_paths
+    assert "README.md" in file_paths
+
+    # 3. ZIP endpoint packs files cleanly and neutralizes path traversal
+    res_zip = await client.post(
+        "/api/telegram/freelance/zip",
+        json={
+            "project_title": "Beauty Bot",
+            "files": [
+                {"path": "../../etc/evil.py", "content": "print('ok')"},
+                {"path": "README.md", "content": "# Doc"},
+            ],
+        },
+    )
+    assert res_zip.status_code == 200
+    assert res_zip.headers["content-type"] == "application/zip"
+    with zipfile.ZipFile(io.BytesIO(res_zip.content), "r") as zf:
+        names = zf.namelist()
+        assert all(".." not in n and not n.startswith("/") for n in names)
+        assert "etc/evil.py" in names
+        assert "README.md" in names
+
+    async with SessionLocal() as session:
+        demos = (await session.scalars(select(DemoSite))).all()
+        assert len(demos) == 1
+        await session.execute(delete(TelegramOrder))
+        await session.execute(delete(DemoSite))
+        await session.execute(delete(Lead))
+        await session.commit()

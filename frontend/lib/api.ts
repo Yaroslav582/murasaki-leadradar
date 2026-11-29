@@ -264,6 +264,59 @@ export const api = {
     });
   },
 
+  buildFreelanceProject(payload: {
+    order_text: string;
+    project_type: "auto" | "site" | "bot" | "miniapp" | "parser" | "other";
+    proposal_style: "balanced" | "short" | "demo_first" | "expert";
+    portfolio_url?: string;
+    price_hint?: string;
+    deadline_hint?: string;
+    extra_notes?: string;
+    include_portfolio?: boolean;
+    include_demo_in_proposal?: boolean;
+    save_to_history?: boolean;
+  }) {
+    return request<{
+      detected_type: "site" | "bot" | "miniapp" | "parser" | "other";
+      project_title: string;
+      stack_summary: string;
+      proposal: string;
+      demo_id?: string | null;
+      preview_url?: string | null;
+      files: Array<{ path: string; language: string; content: string }>;
+      order_id?: string | null;
+    }>("/api/telegram/freelance/build", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async downloadFreelanceZip(
+    projectTitle: string,
+    files: Array<{ path: string; content: string }>
+  ): Promise<{ blob: Blob; filename: string }> {
+    const authHeaders: Record<string, string> = { "Content-Type": "application/json" };
+    const userId = getCurrentTelegramUserId();
+    const tg = getTelegramWebApp();
+    if (userId) authHeaders["X-Telegram-User-Id"] = userId;
+    if (tg?.initData) authHeaders["X-Telegram-Init-Data"] = tg.initData;
+
+    const res = await fetch(`${API_URL}/api/telegram/freelance/zip`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ project_title: projectTitle, files }),
+    });
+    if (!res.ok) {
+      throw new Error(`Ошибка архивации (${res.status})`);
+    }
+    const cd = res.headers.get("Content-Disposition") || "";
+    const match = cd.match(/filename="([^"]+)"/);
+    return {
+      blob: await res.blob(),
+      filename: match ? match[1] : "kwork-project.zip",
+    };
+  },
+
   listTelegramBroadcasts() {
     return request<TelegramBroadcast[]>("/api/telegram/broadcasts");
   },
