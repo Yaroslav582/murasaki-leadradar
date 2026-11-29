@@ -201,7 +201,7 @@ export default function LeadDrawer({
   return (
     <div className="fixed inset-0 z-[85]">
       <div className="absolute inset-0 bg-black/75 backdrop-blur-md animate-fadeIn" onClick={onClose} />
-      <div className="absolute right-0 top-0 flex h-full w-full max-w-[560px] flex-col border-l border-white/[0.08] bg-[#0C0E15]/95 backdrop-blur-2xl shadow-2xl animate-slideLeft pt-3">
+      <div className="absolute right-0 top-0 flex h-full w-full max-w-[560px] flex-col border-l border-white/[0.12] bg-[#0D0F14]/80 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_1px_0_0_rgba(255,255,255,0.14),-20px_0_50px_rgba(0,0,0,0.75)] animate-slideLeft pt-3">
         <div className="flex items-start gap-3 border-b border-white/[0.06] px-5 py-5">
           <Avatar name={lead.name} category={lead.category} />
           <div className="min-w-0 flex-1">

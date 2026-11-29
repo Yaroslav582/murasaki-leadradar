@@ -503,12 +503,12 @@ export default function HomePage() {
                       <select
                         value={sort}
                         onChange={(event) => setSort(event.target.value as SortKey)}
-                        className="h-9 w-full appearance-none rounded-lg border border-white/[0.07] bg-[#1A1C23] pl-3 pr-7 text-xs font-medium text-[#F3F4F6] outline-none transition hover:border-white/20"
+                        className="h-9 w-full appearance-none rounded-xl border border-white/[0.1] bg-white/[0.045] pl-3 pr-7 text-xs font-medium text-[#F3F4F6] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] outline-none transition hover:border-white/20"
                       >
-                        <option value="new" className="bg-[#1A1C23]">Сначала новые</option>
-                        <option value="rating" className="bg-[#1A1C23]">По рейтингу</option>
-                        <option value="reviews" className="bg-[#1A1C23]">По отзывам</option>
-                        <option value="name" className="bg-[#1A1C23]">По названию</option>
+                        <option value="new" className="bg-[#12141A]">Сначала новые</option>
+                        <option value="rating" className="bg-[#12141A]">По рейтингу</option>
+                        <option value="reviews" className="bg-[#12141A]">По отзывам</option>
+                        <option value="name" className="bg-[#12141A]">По названию</option>
                       </select>
                       <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7280]" />
                     </div>
@@ -517,10 +517,10 @@ export default function HomePage() {
                     <div className="relative shrink-0" ref={exportRef}>
                       <button
                         onClick={() => setExportOpen((prev) => !prev)}
-                        className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${
+                        className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition ${
                           exportOpen
-                            ? "border-zinc-500 bg-zinc-800 text-white"
-                            : "border-[#24262D] bg-[#111215] text-zinc-400 hover:border-[#343742] hover:text-white"
+                            ? "border-white/[0.24] bg-white/[0.14] text-white"
+                            : "border-white/[0.1] bg-white/[0.045] text-zinc-400 hover:border-white/[0.2] hover:text-white"
                         }`}
                         title="Экспорт базы (CSV / Excel)"
                         aria-label="Экспорт базы"
@@ -529,7 +529,7 @@ export default function HomePage() {
                       </button>
 
                       {exportOpen && (
-                        <div className="absolute right-0 top-full z-50 mt-1.5 w-44 rounded-xl border border-[#24262D] bg-[#15171C] p-1.5 shadow-card backdrop-blur-xl animate-fadeIn">
+                        <div className="absolute right-0 top-full z-50 mt-1.5 w-44 rounded-2xl border border-white/[0.14] bg-[#12141B]/85 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_16px_40px_rgba(0,0,0,0.7)] backdrop-blur-2xl animate-fadeIn">
                           <button
                             onClick={() => {
                               setExportOpen(false);
@@ -555,11 +555,11 @@ export default function HomePage() {
                     </div>
 
                     {/* Переключатель вида: Таблица / Карточки */}
-                    <div className="hidden md:flex shrink-0 items-center rounded-lg border border-[#22252A] bg-[#121417] p-0.5">
+                    <div className="hidden md:flex shrink-0 items-center rounded-xl border border-white/[0.1] bg-white/[0.04] p-0.5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
                       <button
                         onClick={() => setViewMode("table")}
-                        className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition ${
-                          viewMode === "table" ? "bg-[#22252A] text-white" : "text-[#71717A] hover:text-white"
+                        className={`inline-flex h-7 w-7 items-center justify-center rounded-lg transition ${
+                          viewMode === "table" ? "bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]" : "text-zinc-400 hover:text-white"
                         }`}
                         title="Табличный вид (CRM)"
                       >
@@ -567,8 +567,8 @@ export default function HomePage() {
                       </button>
                       <button
                         onClick={() => setViewMode("grid")}
-                        className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition ${
-                          viewMode === "grid" ? "bg-[#22252A] text-white" : "text-[#71717A] hover:text-white"
+                        className={`inline-flex h-7 w-7 items-center justify-center rounded-lg transition ${
+                          viewMode === "grid" ? "bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]" : "text-zinc-400 hover:text-white"
                         }`}
                         title="Карточки"
                       >
@@ -593,7 +593,7 @@ export default function HomePage() {
                     {/* Компактная квадратная кнопка Фильтры в одну строку */}
                     <button
                       onClick={() => setSidebarOpen(true)}
-                      className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#22252A] bg-[#121417] text-[#A1A1AA] transition hover:border-[#32363E] hover:text-white lg:hidden"
+                      className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.045] text-[#A1A1AA] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition hover:border-white/[0.2] hover:text-white lg:hidden"
                       title="Фильтры"
                       aria-label="Фильтры"
                     >
@@ -640,10 +640,10 @@ export default function HomePage() {
               ) : leads.length ? (
                 <>
                   {viewMode === "table" ? (
-                    <div className="hidden md:block overflow-hidden rounded-xl border border-[#22252A] bg-[#121417]">
+                    <div className="hidden md:block overflow-hidden glass-panel">
                       <table className="w-full text-left text-xs">
                         <thead>
-                          <tr className="border-b border-[#22252A] bg-[#16181D] text-[11px] font-medium text-[#71717A]">
+                          <tr className="border-b border-white/[0.08] bg-white/[0.03] text-[11px] font-medium text-zinc-400">
                             <th className="py-2.5 pl-4 pr-3">Компания</th>
                             <th className="px-3 py-2.5">Город / Рейтинг</th>
                             <th className="px-3 py-2.5">Сайт и аудит</th>

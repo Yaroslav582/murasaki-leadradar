@@ -58,10 +58,10 @@ export default function Sidebar({
     (filters.minRating !== null ? 1 : 0);
 
   return (
-    <aside className="flex h-full w-[280px] shrink-0 flex-col border-r border-[#22252A] bg-[#0D0E11] pt-2">
-      <div className="flex items-center justify-between border-b border-white/[0.04] px-4 py-3">
+    <aside className="flex h-full w-[280px] shrink-0 flex-col border-r border-white/[0.09] bg-[#0B0C10]/75 backdrop-blur-2xl backdrop-saturate-150 pt-2">
+      <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#2A2D36] bg-[#181A1F] text-zinc-200">
+          <div className="flex h-7 w-7 items-center justify-center rounded-xl border border-white/[0.12] bg-white/[0.06] text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
             <SlidersHorizontal size={14} />
           </div>
           <div>

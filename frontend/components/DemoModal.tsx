@@ -233,7 +233,7 @@ export default function DemoModal({
 
   return (
     <Modal open={true} onClose={onClose} className="max-w-[1240px]">
-      <div className="max-h-[94vh] overflow-hidden rounded-2xl border border-white/[0.04] bg-[#1A1C23] shadow-[0_10px_40px_rgba(0,0,0,0.6)]">
+      <div className="max-h-[94vh] overflow-hidden rounded-2xl border border-white/[0.14] bg-[#101218]/85 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_20px_60px_rgba(0,0,0,0.75)]">
         {/* Шапка модалки */}
         <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.07] px-5 py-4">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#2C2F37] bg-[#181A1F] text-zinc-200">

@@ -602,7 +602,7 @@ export default function TelegramRadarView({
   return (
     <div className="space-y-6">
       {/* Top Banner / Master Controls */}
-      <div className="rounded-2xl border border-white/[0.04] bg-[#1A1C23] p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_4px_20px_rgba(0,0,0,0.3)] sm:p-6">
+      <div className="glass-panel p-5 sm:p-6">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -1135,7 +1135,7 @@ export default function TelegramRadarView({
       {tab === "orders" && (
         <div className="space-y-4">
           {/* Universal Freelance & Kwork Project Constructor */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#111215] p-4">
+          <div className="glass-panel p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#181A1F] text-zinc-200">

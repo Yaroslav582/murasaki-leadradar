@@ -247,8 +247,8 @@ export default function ParseModal({
 
   return (
     <Modal open={open} onClose={onClose} className="max-w-2xl">
-      <div className="max-h-[90vh] overflow-y-auto rounded-3xl border border-white/10 bg-[#09090B] shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-white/[0.07] bg-[#09090B]/95 px-6 py-5 backdrop-blur">
+      <div className="max-h-[90vh] overflow-y-auto rounded-3xl border border-white/[0.14] bg-[#0E1015]/85 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_20px_60px_rgba(0,0,0,0.75)]">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-white/[0.09] bg-[#0E1015]/80 px-6 py-5 backdrop-blur-2xl">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-zinc-200">
               <Radar size={19} />

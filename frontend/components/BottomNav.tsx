@@ -41,8 +41,8 @@ export default function BottomNav({
   ];
 
   return (
-    <nav className="shrink-0 z-40 w-full max-w-full border-t border-[#24262D] bg-[#0B0C0E]/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-1.5 backdrop-blur-md md:hidden">
-      <div className="mx-auto grid w-full max-w-md grid-cols-5 items-center">
+    <nav className="shrink-0 z-40 w-full max-w-full px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-1.5 md:hidden">
+      <div className="mx-auto grid w-full max-w-md grid-cols-5 items-center gap-0.5 rounded-2xl border border-white/[0.14] bg-[#12141B]/75 p-1 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_12px_32px_rgba(0,0,0,0.65)]">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           const Icon = tab.icon;
@@ -54,8 +54,10 @@ export default function BottomNav({
                 triggerHaptic("light");
                 onSelectTab(tab.id);
               }}
-              className={`relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 transition-colors ${
-                isActive ? "text-white" : "text-zinc-500 hover:text-zinc-300"
+              className={`relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-all ${
+                isActive
+                  ? "border border-white/[0.16] bg-white/[0.13] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.26)]"
+                  : "border border-transparent text-zinc-500 hover:text-zinc-300"
               }`}
             >
               <div className="relative flex h-5 w-5 items-center justify-center">

@@ -25,8 +25,8 @@ export default function StatsRow({
   const dealRatio = total ? (deals / total) * 100 : 0;
 
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#24262D] bg-[#24262D] lg:grid-cols-4">
-      <div className="flex min-w-0 flex-col justify-between bg-[#111215] p-4">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/[0.11] bg-white/[0.08] backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_14px_34px_-14px_rgba(0,0,0,0.7)] lg:grid-cols-4">
+      <div className="flex min-w-0 flex-col justify-between bg-[#12141A]/75 p-4">
         <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
           <span className="truncate">Всего в базе</span>
           <Radar size={14} className="shrink-0 text-zinc-500" />
@@ -41,7 +41,7 @@ export default function StatsRow({
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col justify-between bg-[#111215] p-4">
+      <div className="flex min-w-0 flex-col justify-between bg-[#12141A]/75 p-4">
         <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
           <span className="truncate">Без сайта</span>
           <Globe2 size={14} className="shrink-0 text-zinc-500" />
@@ -58,7 +58,7 @@ export default function StatsRow({
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col justify-between bg-[#111215] p-4">
+      <div className="flex min-w-0 flex-col justify-between bg-[#12141A]/75 p-4">
         <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
           <span className="truncate">Есть мессенджеры</span>
           <MessageCircle size={14} className="shrink-0 text-zinc-500" />
@@ -73,7 +73,7 @@ export default function StatsRow({
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col justify-between bg-[#111215] p-4">
+      <div className="flex min-w-0 flex-col justify-between bg-[#12141A]/75 p-4">
         <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
           <span className="truncate">Воронка</span>
           <button
@@ -81,7 +81,7 @@ export default function StatsRow({
               triggerHaptic("light");
               onParse();
             }}
-            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#2A2D36] bg-[#181A1F] px-2 py-0.5 text-[11px] font-medium text-zinc-300 transition hover:border-[#3A3E4A] hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/[0.12] bg-white/[0.06] px-2 py-0.5 text-[11px] font-medium text-zinc-200 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:border-white/[0.22] hover:bg-white/[0.1] hover:text-white"
           >
             <ArrowUpRight size={11} /> Сбор
           </button>

@@ -46,11 +46,11 @@ export default function Topbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 shrink-0 border-b border-[#22252A] bg-[#0B0C0E]/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-40 shrink-0 border-b border-white/[0.09] bg-[#0B0C10]/70 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_-1px_0_rgba(255,255,255,0.04)]">
         <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-8">
           {/* Слева: Название + бренд */}
           <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#2A2E35] bg-[#181A1F] text-[#F4F4F5]">
+            <div className="flex h-7 w-7 items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.07] text-[#F4F4F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
               <Radar size={14} />
             </div>
             <span className="text-sm font-semibold tracking-tight text-[#F4F4F5]">LeadRadar</span>
@@ -58,16 +58,16 @@ export default function Topbar({
 
           {/* Десктопная навигация */}
           {onViewChange && (
-            <div className="hidden md:flex items-center gap-1 rounded-lg border border-[#22252A] bg-[#121417] p-1">
+            <div className="hidden md:flex items-center gap-1 rounded-xl border border-white/[0.1] bg-white/[0.04] p-1 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
               <button
                 onClick={() => {
                   triggerHaptic("light");
                   onViewChange("leads");
                 }}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition ${
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition ${
                   currentView === "leads"
-                    ? "bg-[#22252A] text-white"
-                    : "text-[#A1A1AA] hover:text-white"
+                    ? "border border-white/[0.16] bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+                    : "border border-transparent text-[#A1A1AA] hover:text-white"
                 }`}
               >
                 <Database size={13} />
@@ -78,10 +78,10 @@ export default function Topbar({
                   triggerHaptic("light");
                   onViewChange("telegram");
                 }}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition ${
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition ${
                   currentView === "telegram"
-                    ? "bg-[#22252A] text-white"
-                    : "text-[#A1A1AA] hover:text-white"
+                    ? "border border-white/[0.16] bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+                    : "border border-transparent text-[#A1A1AA] hover:text-white"
                 }`}
               >
                 <Radio size={13} />
@@ -92,10 +92,10 @@ export default function Topbar({
                   triggerHaptic("light");
                   onViewChange("accounts");
                 }}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition ${
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition ${
                   currentView === "accounts"
-                    ? "bg-[#22252A] text-white"
-                    : "text-[#A1A1AA] hover:text-white"
+                    ? "border border-white/[0.16] bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+                    : "border border-transparent text-[#A1A1AA] hover:text-white"
                 }`}
               >
                 <Users size={13} />
@@ -106,10 +106,10 @@ export default function Topbar({
                   triggerHaptic("light");
                   onViewChange("inbox");
                 }}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition ${
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition ${
                   currentView === "inbox"
-                    ? "bg-[#22252A] text-white"
-                    : "text-[#A1A1AA] hover:text-white"
+                    ? "border border-white/[0.16] bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+                    : "border border-transparent text-[#A1A1AA] hover:text-white"
                 }`}
               >
                 <MessageSquare size={13} />
@@ -126,7 +126,7 @@ export default function Topbar({
                 triggerHaptic("light");
                 if (onOpenBilling) onOpenBilling();
               }}
-              className="group flex items-center gap-1.5 rounded-lg border border-[#24262D] bg-[#15171C] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#343742] hover:bg-[#1C1F26]"
+              className="group flex items-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.055] px-2.5 py-1.5 text-xs font-medium text-zinc-200 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:border-white/[0.22] hover:bg-white/[0.1]"
               title="Баланс кредитов и пополнение"
             >
               <Coins size={13} className="text-zinc-400 group-hover:text-zinc-200" />
