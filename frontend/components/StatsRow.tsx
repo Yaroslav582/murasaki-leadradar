@@ -25,55 +25,55 @@ export default function StatsRow({
   const dealRatio = total ? (deals / total) * 100 : 0;
 
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/[0.11] bg-white/[0.08] backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_14px_34px_-14px_rgba(0,0,0,0.7)] lg:grid-cols-4">
-      <div className="flex min-w-0 flex-col justify-between bg-[#12141A]/75 p-4">
-        <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/[0.14] bg-white/[0.1] backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_14px_34px_-14px_rgba(0,0,0,0.65)] lg:grid-cols-4">
+      <div className="flex min-w-0 flex-col justify-between bg-[#0E1016]/50 p-4">
+        <div className="flex items-center justify-between gap-2 text-xs text-zinc-300">
           <span className="truncate">Всего в базе</span>
-          <Radar size={14} className="shrink-0 text-zinc-500" />
+          <Radar size={14} className="shrink-0 text-zinc-400" />
         </div>
         <div className="mt-2 flex flex-wrap items-baseline gap-2">
           <span className="font-mono text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">
             {formatNumber(total)}
           </span>
-          <span className="text-xs text-zinc-500">
+          <span className="text-xs text-zinc-400">
             <span className="font-mono text-emerald-400">{formatNumber(deals)}</span> сделок
           </span>
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col justify-between bg-[#12141A]/75 p-4">
-        <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+      <div className="flex min-w-0 flex-col justify-between bg-[#0E1016]/50 p-4">
+        <div className="flex items-center justify-between gap-2 text-xs text-zinc-300">
           <span className="truncate">Без сайта</span>
-          <Globe2 size={14} className="shrink-0 text-zinc-500" />
+          <Globe2 size={14} className="shrink-0 text-zinc-400" />
         </div>
         <div className="mt-2 flex flex-wrap items-baseline gap-2">
           <span className="font-mono text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">
             {formatNumber(noWebsite)}
           </span>
           {total > 0 && (
-            <span className="font-mono text-xs text-zinc-400 tabular-nums">
+            <span className="font-mono text-xs text-zinc-300 tabular-nums">
               {Math.round((noWebsite / total) * 100)}%
             </span>
           )}
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col justify-between bg-[#12141A]/75 p-4">
-        <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+      <div className="flex min-w-0 flex-col justify-between bg-[#0E1016]/50 p-4">
+        <div className="flex items-center justify-between gap-2 text-xs text-zinc-300">
           <span className="truncate">Есть мессенджеры</span>
-          <MessageCircle size={14} className="shrink-0 text-zinc-500" />
+          <MessageCircle size={14} className="shrink-0 text-zinc-400" />
         </div>
         <div className="mt-2 flex flex-wrap items-baseline gap-2">
           <span className="font-mono text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">
             {formatNumber(withSocial)}
           </span>
-          <span className="text-xs text-zinc-500">
-            <span className="font-mono text-zinc-300">{formatNumber(demos)}</span> демо
+          <span className="text-xs text-zinc-400">
+            <span className="font-mono text-zinc-200">{formatNumber(demos)}</span> демо
           </span>
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col justify-between bg-[#12141A]/75 p-4">
+      <div className="flex min-w-0 flex-col justify-between bg-[#0E1016]/50 p-4">
         <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
           <span className="truncate">Воронка</span>
           <button

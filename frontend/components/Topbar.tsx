@@ -46,7 +46,7 @@ export default function Topbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 shrink-0 border-b border-white/[0.09] bg-[#0B0C10]/70 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_-1px_0_rgba(255,255,255,0.04)]">
+      <header className="sticky top-0 z-40 shrink-0 border-b border-white/[0.12] bg-[#0B0C10]/55 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)]">
         <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-8">
           {/* Слева: Название + бренд */}
           <div className="flex items-center gap-2.5">
