@@ -215,13 +215,13 @@ export default function TGStatModal({
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600/30 to-brand-500/30 border border-brand-500/40 text-brand-400">
-              <Sparkles size={20} className="text-amber-400" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#181A1F] border border-[#2C2F37] text-zinc-200">
+              <Search size={18} />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center gap-2">
                 Парсер чатов TGStat
-                <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[10px] font-semibold text-violet-300 border border-violet-500/30">
+                <span className="rounded-md bg-[#181A1F] px-2 py-0.5 text-[11px] font-medium text-zinc-300 border border-[#2C2F37]">
                   api.tgstat.ru
                 </span>
               </h2>
@@ -258,7 +258,7 @@ export default function TGStatModal({
             </div>
             <button
               onClick={() => setShowTokenInput(!showTokenInput)}
-              className="flex items-center gap-1 text-[11px] font-medium text-brand-400 hover:text-brand-300 transition"
+              className="flex items-center gap-1 text-[11px] font-medium text-zinc-300 hover:text-white transition"
             >
               <Key size={12} />
               {showTokenInput ? "Скрыть" : status?.has_token ? "Изменить токен" : "Указать API токен"}
@@ -266,13 +266,13 @@ export default function TGStatModal({
           </div>
 
           {!status?.has_token && !showTokenInput && (
-            <p className="mt-1.5 text-[11px] text-slate-400">
+            <p className="mt-1.5 text-[11px] text-zinc-400">
               Поиск работает по проверенной выборке фриланс-чатов. Для поиска по миллионам каналов укажите токен с{" "}
               <a
                 href="https://api.tgstat.ru"
                 target="_blank"
                 rel="noreferrer"
-                className="text-brand-400 underline hover:text-brand-300"
+                className="text-zinc-200 underline decoration-white/30 hover:text-white"
               >
                 api.tgstat.ru
               </a>
@@ -328,8 +328,8 @@ export default function TGStatModal({
                     onClick={() => handleToggleTag(tag)}
                     className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition ${
                       active
-                        ? "bg-brand-500 text-white"
-                        : "bg-white/[0.04] text-slate-400 hover:bg-white/[0.08] hover:text-white"
+                        ? "bg-[#F4F4F5] text-[#09090B]"
+                        : "bg-white/[0.04] text-zinc-400 hover:bg-white/[0.08] hover:text-white"
                     }`}
                   >
                     {tag}
@@ -376,7 +376,7 @@ export default function TGStatModal({
           <button
             onClick={handleSearch}
             disabled={searching}
-            className="w-full btn-primary py-2.5 text-xs font-semibold flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 to-brand-500 hover:from-violet-500 hover:to-brand-400 shadow-lg shadow-violet-900/30"
+            className="w-full btn-primary py-2.5 text-xs font-semibold flex items-center justify-center gap-2"
           >
             {searching ? (
               <>
@@ -406,13 +406,13 @@ export default function TGStatModal({
                 <div className="flex items-center gap-3 text-[11px]">
                   <button
                     onClick={() => handleSelectAll(true)}
-                    className="text-brand-400 hover:text-brand-300 transition"
+                    className="text-zinc-200 hover:text-white transition"
                   >
                     Выбрать все новые
                   </button>
                   <button
                     onClick={() => handleSelectAll(false)}
-                    className="text-slate-400 hover:text-slate-300 transition"
+                    className="text-zinc-400 hover:text-zinc-200 transition"
                   >
                     Снять выбор
                   </button>
@@ -421,7 +421,7 @@ export default function TGStatModal({
             </div>
 
             {results.length === 0 && !searching && (
-              <div className="rounded-xl border border-dashed border-white/10 p-6 text-center text-xs text-slate-400">
+              <div className="rounded-xl border border-dashed border-white/10 p-6 text-center text-xs text-zinc-400">
                 Чатов не найдено. Попробуйте расширить ключевые слова или снизить порог участников.
               </div>
             )}
@@ -440,10 +440,10 @@ export default function TGStatModal({
                       onClick={() => !item.is_already_added && handleToggleSelect(item.username_or_link)}
                       className={`flex items-center justify-between gap-3 rounded-xl border p-3 text-xs transition cursor-pointer ${
                         item.is_already_added
-                          ? "border-white/5 bg-[#171821]/60 opacity-60 cursor-default"
+                          ? "border-white/5 bg-[#111215]/60 opacity-60 cursor-default"
                           : isSelected
-                          ? "border-brand-500/50 bg-brand-500/[0.08]"
-                          : "border-white/5 bg-[#1F222C] hover:border-white/15"
+                          ? "border-white/30 bg-white/[0.06]"
+                          : "border-white/5 bg-[#181A1F] hover:border-white/15"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -456,7 +456,7 @@ export default function TGStatModal({
                             type="button"
                             className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition ${
                               isSelected
-                                ? "bg-brand-500 border-brand-500 text-white"
+                                ? "bg-[#F4F4F5] border-[#F4F4F5] text-[#09090B]"
                                 : "border-white/20 bg-white/5"
                             }`}
                           >
@@ -474,14 +474,14 @@ export default function TGStatModal({
                               target="_blank"
                               rel="noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="text-slate-400 hover:text-brand-400 transition"
+                              className="text-zinc-400 hover:text-white transition"
                               title="Открыть в Telegram"
                             >
                               <ExternalLink size={11} />
                             </a>
                           </div>
-                          <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400">
-                            <span className="font-mono text-brand-300">{item.username_or_link}</span>
+                          <div className="flex items-center gap-2 mt-0.5 text-[11px] text-zinc-400">
+                            <span className="font-mono text-zinc-200">{item.username_or_link}</span>
                             <span>•</span>
                             <span className="flex items-center gap-1 text-slate-300">
                               <Users size={10} />
@@ -490,7 +490,7 @@ export default function TGStatModal({
                             {item.category && (
                               <>
                                 <span>•</span>
-                                <span className="rounded bg-white/5 px-1.5 py-0.2 text-[10px] text-slate-400">
+                                <span className="rounded bg-white/5 px-2 py-0.5 text-[11px] text-zinc-400">
                                   {item.category}
                                 </span>
                               </>
@@ -501,11 +501,11 @@ export default function TGStatModal({
 
                       <div className="shrink-0 text-right">
                         {item.is_already_added ? (
-                          <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400 border border-emerald-500/20">
+                          <span className="rounded-md bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300 border border-emerald-500/20">
                             В мониторинге
                           </span>
                         ) : isSelected ? (
-                          <span className="rounded-full bg-brand-500/20 px-2 py-0.5 text-[10px] font-medium text-brand-300 border border-brand-500/30">
+                          <span className="rounded-md bg-zinc-800 px-2.5 py-0.5 text-[11px] font-medium text-white border border-zinc-600">
                             Выбран
                           </span>
                         ) : (

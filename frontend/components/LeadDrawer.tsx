@@ -206,24 +206,24 @@ export default function LeadDrawer({
           <Avatar name={lead.name} category={lead.category} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-md bg-[#242731]/50 border border-white/[0.06] px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold text-[#9CA3AF]">
+              <span className="inline-flex items-center rounded-md bg-white/[0.04] border border-white/[0.08] px-2.5 py-0.5 text-[11px] uppercase tracking-wider font-medium text-zinc-300">
                 {lead.category}
               </span>
               <StatusBadge status={lead.status} />
               <span
-                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold ${siteMeta.badge}`}
+                className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-[11px] font-medium ${siteMeta.badge}`}
                 title={siteMeta.description}
               >
                 <span className={`h-1.5 w-1.5 rounded-full ${siteMeta.dot}`} />
                 {siteMeta.label}
               </span>
               <span
-                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold ${scoreBadge.border} ${scoreBadge.bg} ${scoreBadge.text}`}
+                className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-[11px] font-semibold ${scoreBadge.border} ${scoreBadge.bg} ${scoreBadge.text}`}
                 title={`Lead Score: ${score.toFixed(1)} / 5.0 (${scoreBadge.label})`}
               >
                 <Flame size={11} className="fill-current text-amber-400" />
                 <span className="font-mono tabular-nums tracking-tight">{score.toFixed(1)}</span>
-                <span className="text-[9px] opacity-80">{scoreBadge.label}</span>
+                <span className="text-[11px] opacity-85">{scoreBadge.label}</span>
               </span>
             </div>
             <h2 className="mt-2 text-xl font-bold leading-tight tracking-tight text-[#F3F4F6]">{lead.name}</h2>
@@ -263,7 +263,7 @@ export default function LeadDrawer({
                 <button
                   onClick={() => onGenerateDemo(lead)}
                   disabled={generating}
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-brand-500/30 bg-brand-500/10 px-3 text-xs font-semibold text-brand-300 transition hover:bg-brand-500/20 hover:text-white disabled:opacity-50"
+                  className="btn-secondary h-9 px-3 text-xs disabled:opacity-50"
                   title="Выбрать другой стиль и сгенерировать демо"
                 >
                   <Palette size={14} />
@@ -333,8 +333,8 @@ export default function LeadDrawer({
           {audit && audit.audited_at && (
             <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3.5 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="label flex items-center gap-1.5 text-slate-300">
-                  <Globe2 size={13} className="text-violet-400" />
+                <span className="label flex items-center gap-1.5 text-zinc-300">
+                  <Globe2 size={13} className="text-zinc-300" />
                   Технический аудит сайта
                 </span>
                 {audit.response_ms ? (
@@ -363,11 +363,11 @@ export default function LeadDrawer({
           )}
 
           {/* Индикатор стилей awesome-design-md */}
-          <div className="flex items-center gap-2 rounded-xl border border-brand-500/20 bg-brand-500/[0.05] px-3 py-2 text-[11px] text-slate-300">
-            <Palette size={14} className="text-brand-400 shrink-0" />
+          <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[11px] text-zinc-300">
+            <Palette size={14} className="text-zinc-300 shrink-0" />
             <div className="flex-1">
-              <span className="font-semibold text-brand-200">20 дизайн-систем (AWESOME-DESIGN-MD): </span>
-              <span className="text-slate-400">Тёмные, Светлые и Яркие шаблоны с автоподбором под нишу</span>
+              <span className="font-semibold text-white">20 дизайн-систем (AWESOME-DESIGN-MD): </span>
+              <span className="text-zinc-400">Тёмные, Светлые и Яркие шаблоны с автоподбором под нишу</span>
             </div>
           </div>
 
@@ -378,12 +378,12 @@ export default function LeadDrawer({
                 <TrendingUp size={13} className="text-amber-400" />
                 Что мешает (точки роста для продажи)
               </p>
-              <span className="text-[10px] text-slate-500">2–3 аргумента для продажи</span>
+              <span className="text-[11px] text-zinc-500">2–3 аргумента для продажи</span>
             </div>
             <div className="space-y-2 rounded-2xl border border-amber-500/20 bg-amber-500/[0.04] p-3.5">
               {growthPoints.map((point, index) => (
-                <div key={index} className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-300">
-                  <div className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-[10px] font-bold text-amber-300">
+                <div key={index} className="flex items-start gap-2.5 text-xs leading-relaxed text-zinc-300">
+                  <div className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-[11px] font-bold text-amber-300">
                     {index + 1}
                   </div>
                   <p>{point}</p>
@@ -395,18 +395,18 @@ export default function LeadDrawer({
           {/* Блок «Первый контакт» */}
           <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <p className="label flex items-center gap-1.5 text-[#C4B5FD]">
-                <Send size={13} className="text-[#8B5CF6]" />
+              <p className="label flex items-center gap-1.5 text-zinc-200">
+                <Send size={13} className="text-zinc-400" />
                 Первый контакт (Готовый оффер)
               </p>
               <button
                 onClick={() => handleCopy(firstTouchOffer)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#C4B5FD] transition hover:text-white"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-300 transition hover:text-white"
               >
                 <Copy size={11} /> Скопировать
               </button>
             </div>
-            <div className="rounded-2xl border border-[rgba(139,92,246,0.3)] bg-[rgba(139,92,246,0.06)] p-4">
+            <div className="rounded-xl border border-[#24262D] bg-[#14161B] p-4">
               <p className="whitespace-pre-wrap text-xs leading-relaxed text-slate-200">
                 {firstTouchOffer}
               </p>
@@ -473,7 +473,7 @@ export default function LeadDrawer({
                   <Globe2 size={14} className="text-sky-300" /> Сайт
                 </span>
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${siteMeta.badge}`}>
+                  <span className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${siteMeta.badge}`}>
                     {siteMeta.label}
                   </span>
                   {lead.website_url ? (
@@ -492,16 +492,16 @@ export default function LeadDrawer({
 
               <div className="flex items-center justify-between gap-3 border-b border-white/[0.05] px-4 py-3">
                 <span className="inline-flex items-center gap-2 text-sm text-slate-400">
-                  <Mail size={14} className="text-violet-300" /> Email
+                  <Mail size={14} className="text-zinc-300" /> Email
                 </span>
-                <span className="truncate text-sm text-slate-300">
+                <span className="truncate text-sm text-zinc-300">
                   {lead.emails?.length ? lead.emails.join(", ") : "—"}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-3 px-4 py-3">
-                <span className="inline-flex items-center gap-2 text-sm text-slate-400">
-                  <MessageCircle size={14} className="text-brand-300" /> Соцсети
+                <span className="inline-flex items-center gap-2 text-sm text-zinc-400">
+                  <MessageCircle size={14} className="text-zinc-300" /> Соцсети
                 </span>
                 {hasSocials ? (
                   <SocialLinks links={socials} size="md" stopPropagation={false} />
@@ -532,7 +532,7 @@ export default function LeadDrawer({
                 href={mapsUrl(lead)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-300 hover:text-brand-200"
+                className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-200 hover:text-white underline decoration-white/25"
               >
                 Открыть в Яндекс.Картах <ExternalLink size={11} />
               </a>
@@ -596,7 +596,7 @@ export default function LeadDrawer({
               <button
                 onClick={handleSaveNotes}
                 disabled={savingNotes}
-                className="text-xs font-semibold text-brand-300 transition hover:text-brand-200 disabled:opacity-50"
+                className="text-xs font-semibold text-zinc-200 transition hover:text-white disabled:opacity-50"
               >
                 {savingNotes ? "Сохраняем..." : "Сохранить"}
               </button>
@@ -618,14 +618,14 @@ export default function LeadDrawer({
               <button
                 onClick={handleOutreach}
                 disabled={messageLoading}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-300 transition hover:text-brand-200 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-200 transition hover:text-white disabled:opacity-50"
               >
                 {messageLoading ? <Spinner size={11} /> : <Sparkles size={11} />}
                 {message ? "Обновить" : "Сгенерировать"}
               </button>
             </div>
             {message ? (
-              <div className="rounded-2xl border border-brand-500/20 bg-brand-500/[0.06] p-4">
+              <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
                 <p className="whitespace-pre-wrap text-xs leading-relaxed text-slate-200">{message}</p>
                 <div className="mt-3 flex items-center gap-2">
                   <button

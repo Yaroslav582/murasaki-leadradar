@@ -20,12 +20,12 @@ function Switch({ checked, onChange }: { checked: boolean; onChange: (value: boo
         onChange(!checked);
       }}
       className={`relative h-5 w-9 shrink-0 rounded-full border transition ${
-        checked ? "border-[#8B5CF6] bg-[#8B5CF6]" : "border-white/[0.08] bg-[#242731]"
+        checked ? "border-[#F4F4F5] bg-[#F4F4F5]" : "border-[#2A2D36] bg-[#181A1F]"
       }`}
     >
       <span
-        className={`absolute top-0.5 rounded-full bg-white shadow transition-all ${
-          checked ? "left-[18px]" : "left-0.5"
+        className={`absolute top-0.5 rounded-full shadow transition-all ${
+          checked ? "left-[18px] bg-[#09090B]" : "left-0.5 bg-zinc-400"
         }`}
         style={{ height: 14, width: 14 }}
       />
@@ -61,14 +61,14 @@ export default function Sidebar({
     <aside className="flex h-full w-[280px] shrink-0 flex-col border-r border-[#22252A] bg-[#0D0E11] pt-2">
       <div className="flex items-center justify-between border-b border-white/[0.04] px-4 py-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.06] bg-[#242731] text-[#8B5CF6]">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#2A2D36] bg-[#181A1F] text-zinc-200">
             <SlidersHorizontal size={14} />
           </div>
           <div>
-            <p className="text-sm font-semibold text-[#F3F4F6]">Фильтры</p>
-            <p className="text-[11px] text-[#6B7280]">
+            <p className="text-sm font-semibold text-zinc-100">Фильтры</p>
+            <p className="text-[11px] text-zinc-500">
               {activeCount ? (
-                <>Активно: <span className="font-mono tabular-nums tracking-tight text-[#8B5CF6]">{activeCount}</span></>
+                <>Активно: <span className="font-mono tabular-nums tracking-tight text-zinc-200">{activeCount}</span></>
               ) : (
                 "Все лиды"
               )}
@@ -122,16 +122,16 @@ export default function Sidebar({
           </label>
 
           <label className="flex cursor-pointer items-center justify-between gap-3">
-            <span className="flex items-center gap-2 text-xs text-[#9CA3AF]">
-              <MessageCircle size={14} className="text-[#8B5CF6]" />
+            <span className="flex items-center gap-2 text-xs text-zinc-300">
+              <MessageCircle size={14} className="text-zinc-400" />
               Только с соцсетями
             </span>
             <Switch checked={filters.onlySocial} onChange={(value) => onChange({ onlySocial: value })} />
           </label>
 
           <label className="flex cursor-pointer items-center justify-between gap-3">
-            <span className="flex items-center gap-2 text-xs text-[#9CA3AF]">
-              <Phone size={14} className="text-[#10B981]" />
+            <span className="flex items-center gap-2 text-xs text-zinc-300">
+              <Phone size={14} className="text-zinc-400" />
               Только с телефоном
             </span>
             <Switch checked={filters.onlyPhone} onChange={(value) => onChange({ onlyPhone: value })} />
@@ -156,8 +156,8 @@ export default function Sidebar({
                 }}
                 className={`rounded-lg border px-2 py-1.5 text-xs font-medium transition ${
                   filters.minRating === option.value
-                    ? "border-[rgba(139,92,246,0.3)] bg-[rgba(139,92,246,0.14)] text-[#C4B5FD]"
-                    : "border-white/[0.06] bg-[#242731] text-[#9CA3AF] hover:border-white/20"
+                    ? "border-zinc-500 bg-zinc-800 text-white"
+                    : "border-[#24262D] bg-[#16181D] text-zinc-400 hover:border-[#343742] hover:text-zinc-200"
                 }`}
               >
                 {option.label}
@@ -168,7 +168,7 @@ export default function Sidebar({
 
         <section className="space-y-2.5">
           <p className="label flex items-center gap-1.5">
-            <MapPin size={11} className="text-[#8B5CF6]" /> Города
+            <MapPin size={11} className="text-zinc-400" /> Города
           </p>
           <div className="space-y-0.5">
             {(meta?.cities ?? []).map((city) => {
@@ -180,35 +180,35 @@ export default function Sidebar({
                     triggerHaptic("light");
                     onChange({ cities: toggle(filters.cities, city.value) });
                   }}
-                  className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs transition ${
-                    active ? "bg-[rgba(139,92,246,0.14)] text-[#C4B5FD]" : "text-[#9CA3AF] hover:bg-[#242731] hover:text-[#F3F4F6]"
+                  className={`flex w-full min-w-0 items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition ${
+                    active ? "bg-zinc-800 text-white" : "text-zinc-400 hover:bg-[#181A1F] hover:text-zinc-200"
                   }`}
                 >
-                  <span className="flex items-center gap-2">
+                  <span className="flex min-w-0 items-center gap-2">
                     <span
-                      className={`flex h-3.5 w-3.5 items-center justify-center rounded border ${
-                        active ? "border-[#8B5CF6] bg-[#8B5CF6]" : "border-white/20"
+                      className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border ${
+                        active ? "border-[#F4F4F5] bg-[#F4F4F5]" : "border-zinc-600"
                       }`}
                     >
-                      {active ? <span className="h-1.5 w-1.5 rounded-[1px] bg-white" /> : null}
+                      {active ? <span className="h-1.5 w-1.5 rounded-[1px] bg-[#09090B]" /> : null}
                     </span>
-                    {city.value}
+                    <span className="truncate">{city.value}</span>
                   </span>
-                  <span className={`text-[10px] font-mono tabular-nums ${active ? "text-[#C4B5FD]" : "text-[#6B7280]"}`}>
+                  <span className={`shrink-0 text-[11px] font-mono tabular-nums ${active ? "text-zinc-200" : "text-zinc-500"}`}>
                     {formatNumber(city.count)}
                   </span>
                 </button>
               );
             })}
-            {!meta?.cities.length ? <p className="text-xs text-[#6B7280]">Пока нет данных</p> : null}
+            {!meta?.cities.length ? <p className="text-xs text-zinc-500">Пока нет данных</p> : null}
           </div>
         </section>
 
         <section className="space-y-2.5">
           <p className="label flex items-center gap-1.5">
-            <Building2 size={11} className="text-[#9CA3AF]" /> Ниши
+            <Building2 size={11} className="text-zinc-400" /> Ниши
           </p>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {(meta?.categories ?? []).map((category) => {
               const active = filters.categories.includes(category.value);
               return (
@@ -218,14 +218,14 @@ export default function Sidebar({
                     triggerHaptic("light");
                     onChange({ categories: toggle(filters.categories, category.value) });
                   }}
-                  className={`rounded-md border px-2 py-1 text-xs font-medium transition ${
+                  className={`inline-flex max-w-full items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition ${
                     active
-                      ? "border-[rgba(139,92,246,0.3)] bg-[rgba(139,92,246,0.14)] text-[#C4B5FD]"
-                      : "border-white/[0.06] bg-[#242731] text-[#9CA3AF] hover:border-white/20"
+                      ? "border-zinc-500 bg-zinc-800 text-white"
+                      : "border-[#24262D] bg-[#16181D] text-zinc-400 hover:border-[#343742] hover:text-zinc-200"
                   }`}
                 >
-                  {category.value}
-                  <span className="ml-1 opacity-60 font-mono tabular-nums">{category.count}</span>
+                  <span className="truncate">{category.value}</span>
+                  <span className="shrink-0 opacity-60 font-mono tabular-nums">{category.count}</span>
                 </button>
               );
             })}
@@ -234,9 +234,9 @@ export default function Sidebar({
 
         <section className="space-y-2.5">
           <p className="label flex items-center gap-1.5">
-            <Filter size={11} className="text-[#8B5CF6]" /> Статус
+            <Filter size={11} className="text-zinc-400" /> Статус
           </p>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {ALL_STATUSES.map((status: LeadStatus) => {
               const active = filters.statuses.includes(status);
               const metaItem = STATUS_META[status];
@@ -244,8 +244,8 @@ export default function Sidebar({
                 <button
                   key={status}
                   onClick={() => onChange({ statuses: toggle(filters.statuses, status) })}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition ${
-                    active ? metaItem.badge : "border-white/[0.06] bg-[#242731] text-[#9CA3AF] hover:border-white/20"
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition ${
+                    active ? metaItem.badge : "border-[#24262D] bg-[#16181D] text-zinc-400 hover:border-[#343742] hover:text-zinc-200"
                   }`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${metaItem.dot}`} />
@@ -259,17 +259,17 @@ export default function Sidebar({
         {(meta?.sources?.length ?? 0) > 1 ? (
           <section className="space-y-2.5">
             <p className="label">Источник</p>
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1.5">
               {(meta?.sources ?? []).map((source) => {
                 const active = filters.sources.includes(source.value);
                 return (
                   <button
                     key={source.value}
                     onClick={() => onChange({ sources: toggle(filters.sources, source.value) })}
-                    className={`rounded-md border px-2 py-1 text-xs font-medium transition ${
+                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition ${
                       active
-                        ? "border-[rgba(139,92,246,0.3)] bg-[rgba(139,92,246,0.14)] text-[#C4B5FD]"
-                        : "border-white/[0.06] bg-[#242731] text-[#9CA3AF] hover:border-white/20"
+                        ? "border-zinc-500 bg-zinc-800 text-white"
+                        : "border-[#24262D] bg-[#16181D] text-zinc-400 hover:border-[#343742] hover:text-zinc-200"
                     }`}
                   >
                     {SOURCE_LABELS[source.value] ?? source.value}

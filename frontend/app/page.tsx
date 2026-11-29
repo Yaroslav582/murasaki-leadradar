@@ -518,8 +518,8 @@ export default function HomePage() {
                       onClick={() => setExportOpen((prev) => !prev)}
                       className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${
                         exportOpen
-                          ? "border-[#8B5CF6]/50 bg-[rgba(139,92,246,0.14)] text-[#C4B5FD]"
-                          : "border-white/[0.07] bg-[#1A1C23] text-[#9CA3AF] hover:border-white/20 hover:text-[#F3F4F6]"
+                          ? "border-zinc-500 bg-zinc-800 text-white"
+                          : "border-[#24262D] bg-[#111215] text-zinc-400 hover:border-[#343742] hover:text-white"
                       }`}
                       title="Экспорт базы (CSV / Excel)"
                       aria-label="Экспорт базы"
@@ -528,15 +528,15 @@ export default function HomePage() {
                     </button>
 
                     {exportOpen && (
-                      <div className="absolute right-0 top-full z-50 mt-1.5 w-44 rounded-xl border border-white/[0.08] bg-[#1A1C23] p-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur-xl animate-fadeIn">
+                      <div className="absolute right-0 top-full z-50 mt-1.5 w-44 rounded-xl border border-[#24262D] bg-[#15171C] p-1.5 shadow-card backdrop-blur-xl animate-fadeIn">
                         <button
                           onClick={() => {
                             setExportOpen(false);
                             window.open(api.exportUrl(filters, debouncedSearch, sort, "csv"), "_blank");
                           }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-[#9CA3AF] transition hover:bg-[#242731] hover:text-[#F3F4F6]"
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-zinc-300 transition hover:bg-[#1E2128] hover:text-white"
                         >
-                          <FileText size={13} className="text-[#8B5CF6]" />
+                          <FileText size={13} className="text-zinc-400" />
                           <span>Экспорт в CSV</span>
                         </button>
                         <button
@@ -598,7 +598,7 @@ export default function HomePage() {
                   >
                     <SlidersHorizontal size={14} />
                     {activeCount ? (
-                      <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#F4F4F5] px-1 font-mono text-[9px] font-bold text-[#09090B] tabular-nums">
+                      <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#F4F4F5] px-1 font-mono text-[10px] font-bold text-[#09090B] tabular-nums">
                         {activeCount}
                       </span>
                     ) : null}
@@ -608,17 +608,17 @@ export default function HomePage() {
 
               {activeCount ? (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="mr-1 inline-flex items-center gap-1 text-xs text-[#6B7280]">
+                  <span className="mr-1 inline-flex items-center gap-1 text-xs text-zinc-500">
                     <Filter size={11} /> Фильтры:
                   </span>
                   {activeChips.map((chip) => (
                     <button
                       key={chip.key}
                       onClick={chip.remove}
-                      className="inline-flex items-center gap-1 rounded-md border border-[rgba(139,92,246,0.3)] bg-[rgba(139,92,246,0.14)] px-2 py-0.5 text-xs font-medium text-[#C4B5FD] transition hover:bg-[rgba(139,92,246,0.22)]"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#2C2F37] bg-[#181A1F] px-2.5 py-1 text-xs font-medium text-zinc-200 transition hover:border-[#3E424D] hover:text-white"
                     >
                       {chip.label}
-                      <X size={10} />
+                      <X size={11} />
                     </button>
                   ))}
                   <button onClick={resetFilters} className="ml-1 text-xs font-medium text-[#6B7280] transition hover:text-[#9CA3AF]">
@@ -788,8 +788,8 @@ export default function HomePage() {
                         Показать ещё
                       </button>
                     ) : (
-                      <div className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.06] bg-white/[0.02] px-3 py-1.5 text-[11px] text-slate-500">
-                        <Sparkles size={11} className="text-brand-300" />
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11px] text-zinc-400">
+                        <Sparkles size={11} className="text-zinc-300" />
                         Это все лиды по текущим фильтрам
                       </div>
                     )}

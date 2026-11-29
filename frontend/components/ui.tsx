@@ -11,17 +11,17 @@ export function Spinner({ size = 16, className = "" }: { size?: number; classNam
 export function StatusBadge({ status, label }: { status: LeadStatus; label?: string }) {
   const meta = STATUS_META[status] ?? STATUS_META.new;
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-medium ${meta.badge}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
-      {label ?? meta.label}
+    <span className={`inline-flex max-w-full items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[11px] font-medium leading-tight ${meta.badge}`}>
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot}`} />
+      <span className="truncate">{label ?? meta.label}</span>
     </span>
   );
 }
 
 export function CategoryBadge({ category }: { category: string }) {
   return (
-    <span className="inline-flex items-center rounded-md bg-[#242731]/50 border border-white/[0.06] px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold text-[#9CA3AF]">
-      {category}
+    <span className="inline-flex max-w-full items-center rounded-md border border-[#272A33] bg-[#181A1F] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
+      <span className="truncate">{category}</span>
     </span>
   );
 }
@@ -29,15 +29,15 @@ export function CategoryBadge({ category }: { category: string }) {
 export function WebsiteBadge({ hasWebsite }: { hasWebsite: boolean }) {
   if (hasWebsite) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(16,185,129,0.5)]" />
+      <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
         Есть сайт
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md border border-rose-500/20 bg-rose-500/10 px-2 py-0.5 text-[10px] font-medium text-rose-400">
-      <span className="h-1.5 w-1.5 rounded-full bg-rose-400 shadow-[0_0_6px_rgba(244,63,94,0.5)]" />
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-rose-500/20 bg-rose-500/10 px-2.5 py-0.5 text-[11px] font-medium text-rose-300">
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400" />
       Без сайта
     </span>
   );
@@ -114,22 +114,9 @@ export function SocialLinks({
 }
 
 export function Avatar({ name, category }: { name: string; category: string }) {
-  const palette: Record<string, string> = {
-    Бьюти: "from-rose-500/30 to-pink-500/10",
-    Рестораны: "from-amber-500/30 to-orange-500/10",
-    Автосервисы: "from-cyan-500/30 to-sky-500/10",
-    Медицина: "from-emerald-500/30 to-teal-500/10",
-    Фитнес: "from-lime-500/30 to-green-500/10",
-    Отели: "from-sky-500/30 to-blue-500/10",
-    Услуги: "from-violet-500/30 to-purple-500/10",
-    Магазины: "from-fuchsia-500/30 to-pink-500/10",
-  };
+  void category;
   return (
-    <div
-      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br text-sm font-bold text-white ${
-        palette[category] ?? "from-brand-500/30 to-white/5"
-      }`}
-    >
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#2A2D36] bg-[#181A1F] text-sm font-semibold text-zinc-200">
       {initials(name)}
     </div>
   );
@@ -185,20 +172,16 @@ export function EmptyState({
   onStartParse?: () => void;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-white/[0.07] bg-[#12131a]/60 p-6 sm:p-10 backdrop-blur-md">
-      {/* Мягкие световые фоновые пятна */}
-      <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-brand-500/15 blur-3xl" />
-      <div className="pointer-events-none absolute -right-16 -bottom-16 h-64 w-64 rounded-full bg-cyan-500/10 blur-3xl" />
-
-      <div className="relative mx-auto max-w-2xl text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-brand-500/30 bg-brand-500/15 text-brand-300 shadow-[0_0_24px_rgba(124,92,255,0.25)]">
-          <Radar size={26} />
+    <div className="rounded-2xl border border-[#24262D] bg-[#111215] p-6 sm:p-10">
+      <div className="mx-auto max-w-2xl text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#2C2F37] bg-[#181A1F] text-zinc-200">
+          <Radar size={22} strokeWidth={1.75} />
         </div>
 
-        <h3 className="mt-4 text-xl font-black tracking-tight text-white sm:text-2xl">
+        <h3 className="mt-4 text-lg font-semibold tracking-tight text-white sm:text-xl">
           {title}
         </h3>
-        <p className="mt-2 text-sm leading-relaxed text-slate-400">
+        <p className="mt-2 text-sm leading-relaxed text-zinc-400">
           {description}
         </p>
 
@@ -206,7 +189,7 @@ export function EmptyState({
           <div className="mt-5">
             <button
               onClick={onStartParse}
-              className="btn-primary inline-flex items-center gap-2 px-6 py-3 text-sm font-bold shadow-[0_0_30px_rgba(124,92,255,0.4)]"
+              className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold"
             >
               Найти первых клиентов за 30 секунд
             </button>
@@ -215,53 +198,53 @@ export function EmptyState({
           <div className="mt-5">{action}</div>
         ) : null}
 
-        {/* Интерактивная полупрозрачная демо-карточка реального бизнеса */}
         {showDemoCard && (
           <div className="mt-8 text-left">
-            <div className="mb-2 flex items-center justify-between px-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-500/30 bg-brand-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-300">
-                ✨ Пример карточки лида
+            <div className="mb-2 flex items-center justify-between gap-2 px-1">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#2A2D36] bg-[#181A1F] px-2.5 py-1 text-[11px] font-medium text-zinc-300">
+                <Radar size={12} className="text-zinc-400" />
+                Пример карточки лида
               </span>
-              <span className="text-[11px] text-slate-500">Так выглядит найденный клиент</span>
+              <span className="text-[11px] text-zinc-500">Так выглядит найденный клиент</span>
             </div>
 
-            <div className="card relative overflow-hidden p-5 opacity-90 transition hover:opacity-100 hover:border-brand-500/30">
+            <div className="card p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500/30 to-orange-500/10 text-base font-black text-amber-300 border border-white/10">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#2A2D36] bg-[#181A1F] text-sm font-semibold text-zinc-200">
                     EL
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-extrabold text-white text-[15px]">Кофейня «Espresso Lab»</h4>
-                      <span className="rounded bg-rose-400/15 px-2 py-0.5 text-[10px] font-bold text-rose-300 border border-rose-400/20">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="truncate text-[14px] font-semibold text-white">Кофейня «Espresso Lab»</h4>
+                      <span className="shrink-0 rounded-md border border-rose-500/20 bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-300">
                         Без сайта
                       </span>
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                      <span className="inline-flex items-center gap-1 font-semibold text-slate-200">
-                        <Star size={13} className="fill-amber-400 text-amber-400" /> 4.9
-                        <span className="text-slate-500 font-normal">(128 отзывов)</span>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                      <span className="inline-flex items-center gap-1 font-medium text-zinc-200">
+                        <Star size={12} className="fill-amber-400 text-amber-400" /> 4.9
+                        <span className="font-normal text-zinc-500">(128 отзывов)</span>
                       </span>
                       <span>·</span>
-                      <span className="text-slate-400">ул. Ленина, 42 · Открыто</span>
+                      <span className="truncate text-zinc-400">ул. Ленина, 42 · Открыто</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="hidden sm:flex items-center gap-1.5">
-                  <span className="rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-sky-400"><Send size={14} /></span>
-                  <span className="rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-pink-400"><Instagram size={14} /></span>
-                  <span className="rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-emerald-400"><MessageCircle size={14} /></span>
+                <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
+                  <span className="rounded-lg border border-[#272A33] bg-[#181A1F] p-1.5 text-zinc-300"><Send size={14} /></span>
+                  <span className="rounded-lg border border-[#272A33] bg-[#181A1F] p-1.5 text-zinc-300"><Instagram size={14} /></span>
+                  <span className="rounded-lg border border-[#272A33] bg-[#181A1F] p-1.5 text-zinc-300"><MessageCircle size={14} /></span>
                 </div>
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-3 text-xs">
-                <span className="text-slate-400">
-                  Выручка кофейни растет, но сайта нет — идеальный клиент для готового демо.
+                <span className="text-zinc-400">
+                  Выручка кофейни растёт, но сайта нет — идеальный клиент для готового демо.
                 </span>
-                <span className="font-semibold text-brand-300 inline-flex items-center gap-1">
-                  Демо-лендинг генерируется за 1 клик →
+                <span className="font-medium text-zinc-200">
+                  Демо-лендинг за 1 клик
                 </span>
               </div>
             </div>

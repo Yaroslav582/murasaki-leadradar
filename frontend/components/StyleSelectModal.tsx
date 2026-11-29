@@ -5,11 +5,15 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Circle,
   FileCode,
+  Moon,
   Palette,
   Sparkles,
+  Sun,
   Wand2,
   X,
+  Zap,
 } from "lucide-react";
 import type { DesignStyle, Lead } from "@/lib/types";
 import { triggerHaptic } from "@/lib/telegram";
@@ -663,21 +667,21 @@ export default function StyleSelectModal({
       <div className="flex max-h-[92vh] flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#14161E] shadow-[0_20px_60px_rgba(0,0,0,0.7)] text-slate-100">
         
         {/* Шапка модалки */}
-        <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3 sm:px-6 sm:py-4 bg-[#181B26]">
+        <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3 sm:px-6 sm:py-4 bg-[#14161A]">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-brand-500/40 bg-brand-500/15 text-brand-300 shadow-sm">
+            <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.05] text-zinc-200">
               <Palette size={18} />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <h2 className="text-sm sm:text-base font-extrabold text-white truncate">Выбор стиля сайта</h2>
-                <span className="inline-flex items-center gap-1 rounded bg-gradient-to-r from-indigo-500/20 to-purple-500/20 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-300 border border-indigo-500/30">
-                  <FileCode size={10} />
+                <h2 className="text-sm sm:text-base font-bold text-white truncate">Выбор стиля сайта</h2>
+                <span className="inline-flex items-center gap-1 rounded-md border border-[#2C2F37] bg-[#181A1F] px-2 py-0.5 text-[11px] font-mono font-medium uppercase tracking-wider text-zinc-300">
+                  <FileCode size={11} />
                   AWESOME-DESIGN-MD · 24 стиля
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-slate-400 truncate">
-                <span className="font-semibold text-slate-200">{lead.name}</span> · <span className="font-semibold text-brand-300">{lead.category}</span>
+              <p className="text-[11px] sm:text-xs text-zinc-400 truncate">
+                <span className="font-semibold text-zinc-200">{lead.name}</span> · <span className="font-semibold text-zinc-200">{lead.category}</span>
               </p>
             </div>
           </div>
@@ -692,12 +696,12 @@ export default function StyleSelectModal({
         </div>
 
         {/* AI Рекомендация баннер */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-white/[0.06] bg-brand-500/[0.07] px-4 py-2.5 sm:px-6 sm:py-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-[#24262D] bg-[#14161B] px-4 py-2.5 sm:px-6 sm:py-3">
           <div className="flex items-center gap-2 text-xs">
-            <Sparkles size={15} className="text-brand-400 shrink-0" />
-            <span className="text-slate-300 text-[11px] sm:text-xs leading-tight">
-              AI подобрал под нишу «<span className="font-bold text-white">{lead.category}</span>»: стиль{" "}
-              <span className="font-extrabold text-brand-300">
+            <Sparkles size={15} className="text-zinc-300 shrink-0" />
+            <span className="text-zinc-300 text-[11px] sm:text-xs leading-tight">
+              AI подобрал под нишу «<span className="font-semibold text-white">{lead.category}</span>»: стиль{" "}
+              <span className="font-semibold text-white">
                 {availableStyles.find((s) => s.id === recommendedId)?.name_ru || "Швейцарский минимализм"}
               </span>
             </span>
@@ -705,25 +709,25 @@ export default function StyleSelectModal({
           <button
             onClick={handleAutoSelect}
             disabled={generating}
-            className="self-start sm:self-auto shrink-0 flex items-center gap-1.5 rounded-lg border border-brand-500/40 bg-brand-500/20 px-2.5 py-1 text-[11px] sm:text-xs font-bold text-brand-200 transition hover:bg-brand-500/30 active:scale-95"
+            className="btn-secondary self-start sm:self-auto shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
           >
             <Wand2 size={12} />
             Применить автовыбор
           </button>
         </div>
 
-        {/* Компактные чипсы-фильтры: Все (24), Графитовые (4), Тёмные (6), Светлые (10), Яркие (4) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto px-4 py-2.5 sm:px-6 border-b border-white/[0.06] bg-[#161822] scrollbar-none">
+        {/* Компактные чипсы-фильтры */}
+        <div className="flex items-center gap-1.5 overflow-x-auto px-4 py-2.5 sm:px-6 border-b border-[#24262D] bg-[#111215] no-scrollbar">
           <button
             type="button"
             onClick={() => {
               triggerHaptic("light");
               setToneFilter("all");
             }}
-            className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold transition active:scale-95 ${
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               toneFilter === "all"
-                ? "bg-brand-500 text-white shadow-sm ring-1 ring-brand-400"
-                : "bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] hover:text-white"
+                ? "bg-[#F4F4F5] text-[#09090B] font-semibold"
+                : "border border-[#24262D] bg-[#16181D] text-zinc-300 hover:border-[#343742] hover:text-white"
             }`}
           >
             Все ({counts.total})
@@ -734,13 +738,13 @@ export default function StyleSelectModal({
               triggerHaptic("light");
               setToneFilter("graphite");
             }}
-            className={`shrink-0 flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition active:scale-95 ${
+            className={`shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               toneFilter === "graphite"
-                ? "bg-brand-500 text-white shadow-sm ring-1 ring-brand-400"
-                : "bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] hover:text-white"
+                ? "bg-[#F4F4F5] text-[#09090B] font-semibold"
+                : "border border-[#24262D] bg-[#16181D] text-zinc-300 hover:border-[#343742] hover:text-white"
             }`}
           >
-            <span>🌑</span> Графитовые ({counts.graphite})
+            <Circle size={12} /> Графитовые ({counts.graphite})
           </button>
           <button
             type="button"
@@ -748,13 +752,13 @@ export default function StyleSelectModal({
               triggerHaptic("light");
               setToneFilter("dark");
             }}
-            className={`shrink-0 flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition active:scale-95 ${
+            className={`shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               toneFilter === "dark"
-                ? "bg-brand-500 text-white shadow-sm ring-1 ring-brand-400"
-                : "bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] hover:text-white"
+                ? "bg-[#F4F4F5] text-[#09090B] font-semibold"
+                : "border border-[#24262D] bg-[#16181D] text-zinc-300 hover:border-[#343742] hover:text-white"
             }`}
           >
-            <span>🌙</span> Тёмные ({counts.dark})
+            <Moon size={12} /> Тёмные ({counts.dark})
           </button>
           <button
             type="button"
@@ -762,13 +766,13 @@ export default function StyleSelectModal({
               triggerHaptic("light");
               setToneFilter("light");
             }}
-            className={`shrink-0 flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition active:scale-95 ${
+            className={`shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               toneFilter === "light"
-                ? "bg-brand-500 text-white shadow-sm ring-1 ring-brand-400"
-                : "bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] hover:text-white"
+                ? "bg-[#F4F4F5] text-[#09090B] font-semibold"
+                : "border border-[#24262D] bg-[#16181D] text-zinc-300 hover:border-[#343742] hover:text-white"
             }`}
           >
-            <span>☀️</span> Светлые ({counts.light})
+            <Sun size={12} /> Светлые ({counts.light})
           </button>
           <button
             type="button"
@@ -776,13 +780,13 @@ export default function StyleSelectModal({
               triggerHaptic("light");
               setToneFilter("vibrant");
             }}
-            className={`shrink-0 flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition active:scale-95 ${
+            className={`shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               toneFilter === "vibrant"
-                ? "bg-brand-500 text-white shadow-sm ring-1 ring-brand-400"
-                : "bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] hover:text-white"
+                ? "bg-[#F4F4F5] text-[#09090B] font-semibold"
+                : "border border-[#24262D] bg-[#16181D] text-zinc-300 hover:border-[#343742] hover:text-white"
             }`}
           >
-            <span>⚡</span> Яркие ({counts.vibrant})
+            <Zap size={12} /> Яркие ({counts.vibrant})
           </button>
         </div>
 
@@ -801,18 +805,18 @@ export default function StyleSelectModal({
                   onClick={() => handleCardSelect(style.id)}
                   className={`group relative flex flex-col justify-between rounded-xl border p-3.5 sm:p-4 transition-all cursor-pointer active:scale-[0.99] ${
                     isSelected
-                      ? "border-brand-500 bg-brand-500/[0.09] shadow-[0_0_24px_rgba(99,102,241,0.25)] ring-2 ring-brand-500/40"
-                      : "border-white/[0.08] bg-[#171922] hover:border-white/20 hover:bg-[#1C1F2B]"
+                      ? "border-[#F4F4F5] bg-[#181A1F] ring-1 ring-white/20"
+                      : "border-[#24262D] bg-[#111215] hover:border-[#343742] hover:bg-[#15171C]"
                   }`}
                 >
                   {/* Верхние бейджи */}
                   <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span className="text-xs font-mono font-bold text-slate-400">
+                    <span className="text-xs font-mono font-medium text-zinc-400">
                       {style.font_heading}
                     </span>
                     <div className="flex items-center gap-1.5">
                       {isRecommended && (
-                        <span className="flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                        <span className="flex items-center gap-1 rounded-md bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
                           <Sparkles size={10} />
                           Рекомендация
                         </span>
@@ -820,8 +824,8 @@ export default function StyleSelectModal({
                       <div
                         className={`flex h-5 w-5 items-center justify-center rounded-full border transition ${
                           isSelected
-                            ? "border-brand-500 bg-brand-500 text-white"
-                            : "border-white/20 bg-white/5 text-transparent"
+                            ? "border-[#F4F4F5] bg-[#F4F4F5] text-[#09090B]"
+                            : "border-[#2E323B] bg-[#181A1F] text-transparent"
                         }`}
                       >
                         <Check size={12} strokeWidth={3} />
@@ -851,7 +855,7 @@ export default function StyleSelectModal({
                         {style.name_ru}
                       </p>
                       <p
-                        className="text-[10px] opacity-75 truncate"
+                        className="text-[11px] opacity-75 truncate"
                         style={{ color: colors.subtext || colors.text }}
                       >
                         Заголовок в стиле {style.font_heading}
@@ -860,7 +864,7 @@ export default function StyleSelectModal({
                       {/* Мини-кнопка акцента */}
                       <div className="mt-2.5 flex items-center justify-between">
                         <span
-                          className="inline-block rounded px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-sm"
+                          className="inline-block rounded px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider shadow-sm"
                           style={{
                             backgroundColor: colors.accent,
                             color: ["#D4FF00", "#F59E0B", "#FCD34D", "#D4AF37", "#00F2FE"].includes(colors.accent) ? "#000000" : "#FFFFFF",
@@ -911,7 +915,7 @@ export default function StyleSelectModal({
                     {style.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-md bg-white/[0.04] border border-white/[0.06] px-1.5 py-0.5 text-[10px] text-slate-300"
+                        className="rounded-md bg-white/[0.04] border border-white/[0.06] px-2 py-0.5 text-[11px] text-zinc-300"
                       >
                         {tag}
                       </span>
@@ -926,7 +930,7 @@ export default function StyleSelectModal({
                         e.stopPropagation();
                         setExpandedSpecId(isExpanded ? null : style.id);
                       }}
-                      className="flex items-center justify-between w-full text-[11px] text-brand-300 hover:text-brand-200 transition"
+                      className="flex items-center justify-between w-full text-[11px] text-zinc-300 hover:text-white transition"
                     >
                       <span className="font-semibold flex items-center gap-1">
                         <FileCode size={11} />
@@ -936,13 +940,13 @@ export default function StyleSelectModal({
                     </button>
 
                     {isExpanded && (
-                      <div className="mt-2 rounded-lg bg-black/40 border border-white/[0.06] p-2.5 font-mono text-[10px] text-slate-300 space-y-1 animate-fadeIn">
-                        <div><span className="text-slate-500">canvas:</span> {colors.bg}</div>
-                        <div><span className="text-slate-500">surface:</span> {colors.card}</div>
-                        <div><span className="text-slate-500">accent:</span> {colors.accent}</div>
-                        <div><span className="text-slate-500">heading:</span> {style.font_heading}</div>
-                        <div><span className="text-slate-500">body:</span> {style.font_body}</div>
-                        <div className="text-[9px] text-slate-500 italic mt-1">
+                      <div className="mt-2 rounded-lg bg-black/40 border border-white/[0.06] p-2.5 font-mono text-[11px] text-zinc-300 space-y-1 animate-fadeIn">
+                        <div><span className="text-zinc-500">canvas:</span> {colors.bg}</div>
+                        <div><span className="text-zinc-500">surface:</span> {colors.card}</div>
+                        <div><span className="text-zinc-500">accent:</span> {colors.accent}</div>
+                        <div><span className="text-zinc-500">heading:</span> {style.font_heading}</div>
+                        <div><span className="text-zinc-500">body:</span> {style.font_body}</div>
+                        <div className="text-[11px] text-zinc-500 italic mt-1">
                           Стандарт: Stitch / VoltAgent awesome-design-md
                         </div>
                       </div>
@@ -956,11 +960,11 @@ export default function StyleSelectModal({
         </div>
 
         {/* Футер модалки */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-white/[0.08] bg-[#181B26] px-4 py-3 sm:px-6 sm:py-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-white/[0.08] bg-[#14161A] px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-zinc-400">
               Выбран стиль: <strong className="text-white">{selectedStyle.name_ru}</strong>
-              <span className="hidden sm:inline text-slate-500 ml-1">({selectedStyle.name})</span>
+              <span className="hidden sm:inline text-zinc-500 ml-1">({selectedStyle.name})</span>
             </span>
           </div>
 
@@ -976,7 +980,7 @@ export default function StyleSelectModal({
             <button
               onClick={handleConfirm}
               disabled={generating}
-              className="btn-primary flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-xs font-bold shadow-lg shadow-brand-500/25 active:scale-95"
+              className="btn-primary flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-xs font-bold active:scale-95"
             >
               {generating ? (
                 <>

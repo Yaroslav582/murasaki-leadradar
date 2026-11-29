@@ -152,7 +152,7 @@ export default function ChannelAutoBlogView({
       });
       setPreviewTitle(res.title);
       setPreviewText(res.text);
-      showToast(`Пост успешно опубликован в ${channelId}! 🚀`, "success");
+      showToast(`Пост успешно опубликован в ${channelId}`, "success");
       await loadStatus();
     } catch (err) {
       showToast("Не удалось опубликовать пост в канал", "error");
@@ -164,15 +164,15 @@ export default function ChannelAutoBlogView({
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Banner */}
-      <div className="rounded-2xl border border-brand-500/20 bg-gradient-to-r from-brand-950/40 via-purple-950/20 to-transparent p-5">
+      <div className="rounded-xl border border-[#24262D] bg-[#111215] p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <Sparkles className="text-amber-400" size={18} />
+              <Sparkles className="text-zinc-300" size={18} />
               AI-Автоблогер для Telegram-канала
             </h2>
-            <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
-              Нейросеть <strong>MXR (gpt-6-sol)</strong> регулярно пишет структурированные экспертные посты в твой канал
+            <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">
+              Нейросеть <strong className="text-zinc-200">MXR (gpt-6-sol)</strong> регулярно пишет структурированные экспертные посты в твой канал
               раз в 24 часа. Темы: зачем бизнесу сайт, разборы ошибок, конверсии, Telegram Mini Apps, окупаемость и тренды.
               Каждый пост прогревает подписчиков и ведёт в портфолио!
             </p>
@@ -198,25 +198,25 @@ export default function ChannelAutoBlogView({
         {/* Card 1: Channel & Interval */}
         <div className="rounded-2xl border border-white/10 bg-[#141414] p-5 space-y-4">
           <h3 className="text-sm font-bold text-white flex items-center gap-2 border-b border-white/10 pb-3">
-            <Calendar size={15} className="text-brand-400" />
+            <Calendar size={15} className="text-zinc-300" />
             Канал и расписание публикаций
           </h3>
 
           <div className="space-y-3">
             <div className="space-y-1">
-              <label className="text-xs text-slate-400">Целевой канал для постов:</label>
+              <label className="text-xs text-zinc-400">Целевой канал для постов:</label>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={channelId}
                   onChange={(e) => setChannelId(e.target.value)}
                   placeholder="@Murasaki_website"
-                  className="flex-1 rounded-xl border border-white/10 bg-[#0d0d0d] px-3.5 py-2 text-xs text-white font-mono outline-none focus:border-brand-500"
+                  className="input flex-1 text-xs font-mono"
                 />
                 <button
                   onClick={() => handleSaveSettings(intervalHours, channelId)}
                   disabled={saving}
-                  className="rounded-xl border border-white/10 bg-[#222] px-3 py-2 text-xs font-semibold text-white hover:bg-brand-500 transition"
+                  className="btn-secondary text-xs"
                 >
                   Сохранить
                 </button>
@@ -224,7 +224,7 @@ export default function ChannelAutoBlogView({
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs text-slate-400">Периодичность автопостинга:</label>
+              <label className="text-xs text-zinc-400">Периодичность автопостинга:</label>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { label: "12 часов", val: 12 },
@@ -240,8 +240,8 @@ export default function ChannelAutoBlogView({
                     }}
                     className={`rounded-xl p-2.5 text-center text-xs font-semibold transition ${
                       intervalHours === item.val
-                        ? "border border-brand-500 bg-brand-500/20 text-brand-300"
-                        : "border border-white/10 bg-[#0d0d0d] text-slate-400 hover:text-white"
+                        ? "bg-[#F4F4F5] text-[#09090B]"
+                        : "border border-white/10 bg-[#0d0d0d] text-zinc-400 hover:text-white"
                     }`}
                   >
                     {item.label}
@@ -251,8 +251,8 @@ export default function ChannelAutoBlogView({
             </div>
 
             <div className="rounded-xl border border-white/5 bg-black/30 p-3 flex items-center justify-between text-xs">
-              <span className="text-slate-400 flex items-center gap-1.5">
-                <Clock size={13} className="text-brand-400" />
+              <span className="text-zinc-400 flex items-center gap-1.5">
+                <Clock size={13} className="text-zinc-300" />
                 Следующий пост:
               </span>
               <span className="font-semibold text-emerald-400">
@@ -271,14 +271,14 @@ export default function ChannelAutoBlogView({
 
           <div className="space-y-3">
             <div className="space-y-1">
-              <label className="text-xs text-slate-400">Готовые экспертные темы из ротации:</label>
+              <label className="text-xs text-zinc-400">Готовые экспертные темы из ротации:</label>
               <select
                 value={selectedTopic}
                 onChange={(e) => {
                   setSelectedTopic(e.target.value);
                   setCustomTopic("");
                 }}
-                className="w-full rounded-xl border border-white/10 bg-[#0d0d0d] p-2.5 text-xs text-white outline-none focus:border-brand-500"
+                className="input w-full text-xs"
               >
                 <option value="">Случайная экспертная тема (ротация нейросети)</option>
                 {status?.topics?.map((top, idx) => (
@@ -299,7 +299,7 @@ export default function ChannelAutoBlogView({
                   setSelectedTopic("");
                 }}
                 placeholder="Например: почему лендинг лучше группы в ВК"
-                className="w-full rounded-xl border border-white/10 bg-[#0d0d0d] px-3.5 py-2 text-xs text-white outline-none focus:border-brand-500"
+                className="input w-full text-xs"
               />
             </div>
 
@@ -307,7 +307,7 @@ export default function ChannelAutoBlogView({
               <button
                 onClick={handleGeneratePreview}
                 disabled={generating}
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-brand-500/30 bg-brand-500/10 py-2.5 text-xs font-semibold text-brand-300 hover:bg-brand-500/20 transition disabled:opacity-50"
+                className="btn-secondary flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold disabled:opacity-50"
               >
                 {generating ? <RefreshCw className="animate-spin" size={13} /> : <Sparkles size={13} />}
                 {generating ? "Генерация текста..." : "Предпросмотр поста"}
@@ -316,10 +316,10 @@ export default function ChannelAutoBlogView({
               <button
                 onClick={handlePublishNow}
                 disabled={publishing}
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-brand-500 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-500/25 hover:bg-brand-600 transition disabled:opacity-50"
+                className="btn-primary flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold disabled:opacity-50"
               >
                 {publishing ? <RefreshCw className="animate-spin" size={13} /> : <Send size={13} />}
-                {publishing ? "Публикация..." : "Опубликовать сейчас 🚀"}
+                {publishing ? "Публикация..." : "Опубликовать сейчас"}
               </button>
             </div>
           </div>
@@ -328,11 +328,11 @@ export default function ChannelAutoBlogView({
 
       {/* Live Preview of Generated Post */}
       {previewText && (
-        <div className="rounded-2xl border border-brand-500/30 bg-[#161616] p-5 space-y-3 animate-in fade-in duration-200">
+        <div className="rounded-2xl border border-white/10 bg-[#161616] p-5 space-y-3 animate-in fade-in duration-200">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
               <span className="flex h-2 w-2 rounded-full bg-emerald-400" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-brand-400">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-200">
                 Предпросмотр поста для {channelId}
               </h4>
             </div>

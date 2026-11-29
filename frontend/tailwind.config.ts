@@ -5,28 +5,28 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#111216",
-        surface: "#1A1C23",
-        elevated: "#242731",
+        canvas: "#09090B",
+        surface: "#111215",
+        elevated: "#181A1F",
         brand: {
-          300: "#C4B5FD",
-          400: "#A78BFA",
-          500: "#8B5CF6",
-          600: "#7C3AED",
-          700: "#6D28D9",
+          300: "#E4E4E7",
+          400: "#D4D4D8",
+          500: "#F4F4F5",
+          600: "#FFFFFF",
+          700: "#A1A1AA",
         },
         ink: {
-          primary: "#F3F4F6",
-          secondary: "#9CA3AF",
-          muted: "#6B7280",
-          950: "#07080f",
-          900: "#0b0d17",
-          800: "#111422",
-          700: "#181c2e",
+          primary: "#F4F4F5",
+          secondary: "#A1A1AA",
+          muted: "#71717A",
+          950: "#09090B",
+          900: "#111215",
+          800: "#181A1F",
+          700: "#24262D",
         },
         status: {
           active: "#10B981",
-          warning: "#F59E0B",
+          warning: "#D97706",
           error: "#EF4444",
         },
       },
@@ -36,9 +36,9 @@ const config: Config = {
         mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 32px -8px rgba(139, 92, 246, 0.4)",
-        surface: "inset 0 1px 0 0 rgba(255, 255, 255, 0.05)",
-        card: "0 10px 30px -10px rgba(0, 0, 0, 0.5)",
+        glow: "0 1px 0 0 rgba(255, 255, 255, 0.06)",
+        surface: "inset 0 1px 0 0 rgba(255, 255, 255, 0.04)",
+        card: "0 8px 24px -8px rgba(0, 0, 0, 0.55)",
       },
       keyframes: {
         fadeIn: {

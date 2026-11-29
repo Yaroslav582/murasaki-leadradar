@@ -25,73 +25,73 @@ export default function StatsRow({
   const dealRatio = total ? (deals / total) * 100 : 0;
 
   return (
-    <div className="grid grid-cols-2 divide-y divide-[#22252A] overflow-hidden rounded-xl border border-[#22252A] bg-[#121417] lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-      <div className="flex flex-col justify-between p-4">
-        <div className="flex items-center justify-between text-xs text-[#71717A]">
-          <span>Всего в базе</span>
-          <Radar size={14} className="text-[#71717A]" />
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#24262D] bg-[#24262D] lg:grid-cols-4">
+      <div className="flex min-w-0 flex-col justify-between bg-[#111215] p-4">
+        <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+          <span className="truncate">Всего в базе</span>
+          <Radar size={14} className="shrink-0 text-zinc-500" />
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="font-mono text-2xl font-semibold tracking-tight text-[#F4F4F5] tabular-nums">
+        <div className="mt-2 flex flex-wrap items-baseline gap-2">
+          <span className="font-mono text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">
             {formatNumber(total)}
           </span>
-          <span className="text-xs text-[#71717A]">
+          <span className="text-xs text-zinc-500">
             <span className="font-mono text-emerald-400">{formatNumber(deals)}</span> сделок
           </span>
         </div>
       </div>
 
-      <div className="flex flex-col justify-between p-4">
-        <div className="flex items-center justify-between text-xs text-[#71717A]">
-          <span>Без сайта</span>
-          <Globe2 size={14} className="text-[#71717A]" />
+      <div className="flex min-w-0 flex-col justify-between bg-[#111215] p-4">
+        <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+          <span className="truncate">Без сайта</span>
+          <Globe2 size={14} className="shrink-0 text-zinc-500" />
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="font-mono text-2xl font-semibold tracking-tight text-[#F4F4F5] tabular-nums">
+        <div className="mt-2 flex flex-wrap items-baseline gap-2">
+          <span className="font-mono text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">
             {formatNumber(noWebsite)}
           </span>
           {total > 0 && (
-            <span className="font-mono text-xs text-[#A1A1AA] tabular-nums">
+            <span className="font-mono text-xs text-zinc-400 tabular-nums">
               {Math.round((noWebsite / total) * 100)}%
             </span>
           )}
         </div>
       </div>
 
-      <div className="flex flex-col justify-between p-4">
-        <div className="flex items-center justify-between text-xs text-[#71717A]">
-          <span>Есть мессенджеры</span>
-          <MessageCircle size={14} className="text-[#71717A]" />
+      <div className="flex min-w-0 flex-col justify-between bg-[#111215] p-4">
+        <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+          <span className="truncate">Есть мессенджеры</span>
+          <MessageCircle size={14} className="shrink-0 text-zinc-500" />
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="font-mono text-2xl font-semibold tracking-tight text-[#F4F4F5] tabular-nums">
+        <div className="mt-2 flex flex-wrap items-baseline gap-2">
+          <span className="font-mono text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">
             {formatNumber(withSocial)}
           </span>
-          <span className="text-xs text-[#71717A]">
-            <span className="font-mono text-[#A1A1AA]">{formatNumber(demos)}</span> демо
+          <span className="text-xs text-zinc-500">
+            <span className="font-mono text-zinc-300">{formatNumber(demos)}</span> демо
           </span>
         </div>
       </div>
 
-      <div className="flex flex-col justify-between p-4">
-        <div className="flex items-center justify-between text-xs text-[#71717A]">
-          <span>Воронка</span>
+      <div className="flex min-w-0 flex-col justify-between bg-[#111215] p-4">
+        <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+          <span className="truncate">Воронка</span>
           <button
             onClick={() => {
               triggerHaptic("light");
               onParse();
             }}
-            className="inline-flex items-center gap-1 rounded-md border border-[#22252A] bg-[#181A1F] px-2 py-0.5 text-[11px] font-medium text-[#D4D4D8] transition hover:border-[#32363E] hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#2A2D36] bg-[#181A1F] px-2 py-0.5 text-[11px] font-medium text-zinc-300 transition hover:border-[#3A3E4A] hover:text-white"
           >
             <ArrowUpRight size={11} /> Сбор
           </button>
         </div>
         <div className="mt-2">
-          <div className="flex items-center justify-between text-xs text-[#A1A1AA]">
-            <span>В работе: <strong className="font-mono text-[#F4F4F5]">{formatNumber(inWork)}</strong></span>
+          <div className="flex items-center justify-between text-xs text-zinc-400">
+            <span>В работе: <strong className="font-mono text-zinc-100">{formatNumber(inWork)}</strong></span>
             <span className="font-mono text-emerald-400">{total ? Math.round((deals / total) * 100) : 0}%</span>
           </div>
-          <div className="mt-2 flex h-1.5 w-full overflow-hidden rounded-full bg-[#1E2025]">
+          <div className="mt-2 flex h-1.5 w-full overflow-hidden rounded-full bg-[#1E2028]">
             {inWorkRatio > 0 && (
               <div className="bg-zinc-400 transition-all duration-500" style={{ width: `${inWorkRatio}%` }} />
             )}

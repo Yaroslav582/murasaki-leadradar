@@ -90,13 +90,13 @@ export default function OutreachModal({
       <div className="relative w-full max-w-lg rounded-2xl border border-white/[0.08] bg-[#1A1C23] p-5 shadow-2xl space-y-4 animate-fadeIn">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#242731] border border-white/[0.08] text-[#8B5CF6]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#181A1F] border border-[#2C2F37] text-zinc-200">
               <Send size={16} />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-[#F3F4F6] flex items-center gap-2">
+              <h2 className="text-base font-semibold text-zinc-100 flex flex-wrap items-center gap-2">
                 Касание по выборке
-                <span className="rounded-md bg-[rgba(139,92,246,0.14)] border border-[rgba(139,92,246,0.3)] px-1.5 py-0.2 text-[10px] font-medium text-[#C4B5FD]">
+                <span className="rounded-md bg-[#181A1F] border border-[#2C2F37] px-2 py-0.5 text-[11px] font-medium text-zinc-300">
                   AI-уникализация
                 </span>
               </h2>
@@ -177,11 +177,11 @@ export default function OutreachModal({
             onChange={(e) => setTemplate(e.target.value)}
             className="input text-xs font-mono leading-relaxed"
           />
-          <div className="flex flex-wrap gap-1 text-[10px] text-[#9CA3AF]">
+          <div className="flex flex-wrap gap-1.5 text-[11px] text-zinc-400">
             <span>Переменные:</span>
-            <span className="rounded bg-[#242731] border border-white/[0.06] px-1 font-mono text-[#C4B5FD]">&#123;company_name&#125;</span>
-            <span className="rounded bg-[#242731] border border-white/[0.06] px-1 font-mono text-[#C4B5FD]">&#123;city&#125;</span>
-            <span className="rounded bg-[#242731] border border-white/[0.06] px-1 font-mono text-[#C4B5FD]">&#123;category&#125;</span>
+            <span className="rounded bg-[#181A1F] border border-[#272A33] px-1.5 py-0.5 font-mono text-zinc-200">&#123;company_name&#125;</span>
+            <span className="rounded bg-[#181A1F] border border-[#272A33] px-1.5 py-0.5 font-mono text-zinc-200">&#123;city&#125;</span>
+            <span className="rounded bg-[#181A1F] border border-[#272A33] px-1.5 py-0.5 font-mono text-zinc-200">&#123;category&#125;</span>
           </div>
         </div>
 

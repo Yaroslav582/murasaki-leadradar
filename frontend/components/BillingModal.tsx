@@ -6,10 +6,12 @@ import {
   Coins,
   Copy,
   CreditCard,
+  Gem,
   Gift,
   HelpCircle,
   Share2,
   Sparkles,
+  Star,
   Users,
   Wallet,
   X,
@@ -99,9 +101,9 @@ export default function BillingModal({
               <Coins size={18} />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-[#F3F4F6] flex items-center gap-2">
+              <h2 className="text-base font-semibold text-zinc-100 flex items-center gap-2">
                 Тариф и Кредиты
-                <span className="rounded-md bg-[rgba(139,92,246,0.14)] border border-[rgba(139,92,246,0.3)] px-1.5 py-0.2 text-[10px] font-medium text-[#C4B5FD]">
+                <span className="rounded-md border border-[#2C2F37] bg-[#181A1F] px-2 py-0.5 text-[11px] font-medium text-zinc-300">
                   SaaS
                 </span>
               </h2>
@@ -114,33 +116,33 @@ export default function BillingModal({
         </div>
 
         {/* Tab switch */}
-        <div className="flex rounded-lg border border-white/[0.07] bg-[#111216] p-1 shrink-0">
+        <div className="flex rounded-lg border border-[#24262D] bg-[#0D0E11] p-1 shrink-0">
           <button
             onClick={() => setActiveTab("balance")}
-            className={`flex-1 rounded-md py-1 text-xs font-medium transition ${
+            className={`flex-1 rounded-md py-1.5 text-xs font-medium transition ${
               activeTab === "balance"
-                ? "bg-[#8B5CF6] text-white"
-                : "text-[#9CA3AF] hover:text-[#F3F4F6]"
+                ? "bg-[#23262F] text-white"
+                : "text-zinc-400 hover:text-zinc-200"
             }`}
           >
             Баланс и Оплата
           </button>
           <button
             onClick={() => setActiveTab("pricing")}
-            className={`flex-1 rounded-md py-1 text-xs font-medium transition ${
+            className={`flex-1 rounded-md py-1.5 text-xs font-medium transition ${
               activeTab === "pricing"
-                ? "bg-[#8B5CF6] text-white"
-                : "text-[#9CA3AF] hover:text-[#F3F4F6]"
+                ? "bg-[#23262F] text-white"
+                : "text-zinc-400 hover:text-zinc-200"
             }`}
           >
             Списание кредитов
           </button>
           <button
             onClick={() => setActiveTab("referral")}
-            className={`flex-1 rounded-md py-1 text-xs font-medium transition ${
+            className={`flex-1 rounded-md py-1.5 text-xs font-medium transition ${
               activeTab === "referral"
-                ? "bg-[#8B5CF6] text-white"
-                : "text-[#9CA3AF] hover:text-[#F3F4F6]"
+                ? "bg-[#23262F] text-white"
+                : "text-zinc-400 hover:text-zinc-200"
             }`}
           >
             Рефералка 15%
@@ -183,17 +185,17 @@ export default function BillingModal({
                   ].map((pkg) => (
                     <div
                       key={pkg.amount}
-                      className="rounded-lg border border-white/[0.08] bg-[#242731] p-3 text-center space-y-1.5 hover:border-[#8B5CF6]/40 transition"
+                      className="rounded-xl border border-[#24262D] bg-[#15171C] p-3 text-center space-y-1.5 hover:border-[#343742] transition"
                     >
-                      <span className="inline-block rounded-md bg-[rgba(139,92,246,0.14)] border border-[rgba(139,92,246,0.3)] px-1.5 py-0.2 text-[9px] font-medium text-[#C4B5FD]">
+                      <span className="inline-block rounded-md border border-[#2C2F37] bg-[#1D2028] px-2 py-0.5 text-[11px] font-medium text-zinc-200">
                         {pkg.badge}
                       </span>
-                      <p className="text-sm font-semibold text-[#F3F4F6] font-mono tabular-nums">+{pkg.amount} cr</p>
-                      <p className="text-xs text-[#9CA3AF] font-mono tabular-nums">{pkg.price}</p>
+                      <p className="text-sm font-semibold text-zinc-100 font-mono tabular-nums">+{pkg.amount} cr</p>
+                      <p className="text-xs text-zinc-400 font-mono tabular-nums">{pkg.price}</p>
                       <button
                         onClick={() => handleDeposit(pkg.amount, "stars")}
                         disabled={depositing}
-                        className="btn-primary !w-full !px-2 !py-1 text-xs"
+                        className="btn-primary !w-full !px-2 !py-1.5 text-xs"
                       >
                         {depositing ? <Spinner size={12} /> : "Купить"}
                       </button>
@@ -206,20 +208,20 @@ export default function BillingModal({
               <div>
                 <p className="label mb-2">Способы оплаты</p>
                 <div className="grid grid-cols-3 gap-2 text-xs">
-                  <div className="rounded-lg border border-white/[0.06] bg-[#242731] p-2 text-center flex flex-col items-center gap-0.5">
-                    <span className="text-base">⭐️</span>
-                    <span className="font-medium text-[#F3F4F6]">Telegram Stars</span>
-                    <span className="text-[10px] text-[#6B7280]">Мгновенно в TMA</span>
+                  <div className="rounded-lg border border-[#24262D] bg-[#15171C] p-2.5 text-center flex flex-col items-center gap-1">
+                    <Star size={16} className="text-zinc-300" />
+                    <span className="font-medium text-zinc-100">Telegram Stars</span>
+                    <span className="text-[11px] text-zinc-500">Мгновенно в TMA</span>
                   </div>
-                  <div className="rounded-lg border border-white/[0.06] bg-[#242731] p-2 text-center flex flex-col items-center gap-0.5">
-                    <span className="text-base">⚡️</span>
-                    <span className="font-medium text-[#F3F4F6]">СБП / РФ Карты</span>
-                    <span className="text-[10px] text-[#6B7280]">Без комиссии</span>
+                  <div className="rounded-lg border border-[#24262D] bg-[#15171C] p-2.5 text-center flex flex-col items-center gap-1">
+                    <Zap size={16} className="text-zinc-300" />
+                    <span className="font-medium text-zinc-100">СБП / РФ Карты</span>
+                    <span className="text-[11px] text-zinc-500">Без комиссии</span>
                   </div>
-                  <div className="rounded-lg border border-white/[0.06] bg-[#242731] p-2 text-center flex flex-col items-center gap-0.5">
-                    <span className="text-base">💎</span>
-                    <span className="font-medium text-[#F3F4F6]">CryptoBot</span>
-                    <span className="text-[10px] text-[#6B7280]">USDT / TON</span>
+                  <div className="rounded-lg border border-[#24262D] bg-[#15171C] p-2.5 text-center flex flex-col items-center gap-1">
+                    <Gem size={16} className="text-zinc-300" />
+                    <span className="font-medium text-zinc-100">CryptoBot</span>
+                    <span className="text-[11px] text-zinc-500">USDT / TON</span>
                   </div>
                 </div>
               </div>
@@ -229,13 +231,13 @@ export default function BillingModal({
                 <p className="label mb-2">История операций</p>
                 <div className="space-y-1.5 max-h-36 overflow-y-auto divide-y divide-white/[0.04]">
                   {transactions.length === 0 ? (
-                    <p className="text-xs text-[#6B7280] text-center py-2">Транзакций пока нет</p>
+                    <p className="text-xs text-zinc-500 text-center py-2">Транзакций пока нет</p>
                   ) : (
                     transactions.map((tx) => (
                       <div key={tx.id} className="pt-1.5 flex items-center justify-between text-xs">
                         <div className="truncate pr-2">
-                          <p className="text-[#F3F4F6] font-medium truncate">{tx.description || tx.type}</p>
-                          <span className="text-[10px] text-[#6B7280] font-mono tabular-nums">
+                          <p className="text-zinc-100 font-medium truncate">{tx.description || tx.type}</p>
+                          <span className="text-[11px] text-zinc-500 font-mono tabular-nums">
                             {new Date(tx.created_at).toLocaleString([], {
                               month: "short",
                               day: "numeric",
@@ -270,46 +272,46 @@ export default function BillingModal({
                     cost: "5 cr",
                     desc: "Создание адаптивного лендинга под ключ с уникальным текстом, стилями и промо-сообщением для лида.",
                     icon: Sparkles,
-                    color: "text-[#8B5CF6]",
+                    color: "text-zinc-300",
                   },
                   {
                     title: "Парсинг 50 лидов с карт",
                     cost: "2 cr",
                     desc: "Сбор организаций без сайта с геосервисов (2GIS, Яндекс, Google, Zoon, OSM) с проверкой соцсетей и телефонов.",
                     icon: CreditCard,
-                    color: "text-[#9CA3AF]",
+                    color: "text-zinc-400",
                   },
                   {
                     title: "1 AI-отклик / нейрокоммент / аутрич",
                     cost: "1 cr",
                     desc: "Индивидуальный отклик на бирже (Kwork/FL), комментарий под постом канала или отправка касания по базе.",
                     icon: Zap,
-                    color: "text-[#F59E0B]",
+                    color: "text-zinc-300",
                   },
                   {
                     title: "1 день автопрогрева аккаунта",
                     cost: "2 cr",
                     desc: "Полный суточный цикл: чтение постов, реакции, подписка на белые каналы и взаимные кросс-диалоги фермы.",
                     icon: Users,
-                    color: "text-[#10B981]",
+                    color: "text-emerald-400",
                   },
                 ].map((item, idx) => {
                   const Icon = item.icon;
                   return (
                     <div
                       key={idx}
-                      className="rounded-lg border border-white/[0.06] bg-[#242731] p-3 space-y-1"
+                      className="rounded-lg border border-[#24262D] bg-[#15171C] p-3 space-y-1"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Icon size={14} className={item.color} />
-                          <h4 className="text-xs font-semibold text-[#F3F4F6]">{item.title}</h4>
+                          <h4 className="text-xs font-semibold text-zinc-100">{item.title}</h4>
                         </div>
-                        <span className="font-mono tabular-nums text-xs font-semibold text-[#C4B5FD] bg-[rgba(139,92,246,0.14)] border border-[rgba(139,92,246,0.3)] px-1.5 py-0.2 rounded-md">
+                        <span className="font-mono tabular-nums text-xs font-semibold text-zinc-200 bg-[#1E2128] border border-[#2C2F37] px-2 py-0.5 rounded-md">
                           {item.cost}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#9CA3AF] pl-5 leading-relaxed">
+                      <p className="text-[11px] text-zinc-400 pl-5 leading-relaxed">
                         {item.desc}
                       </p>
                     </div>
@@ -320,18 +322,18 @@ export default function BillingModal({
           ) : (
             /* Referral Tab */
             <div className="space-y-3">
-              <div className="rounded-xl border border-white/[0.08] bg-[#242731] p-4 space-y-2.5">
+              <div className="rounded-xl border border-[#24262D] bg-[#15171C] p-4 space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <Gift size={18} className="text-[#8B5CF6]" />
-                  <h3 className="text-sm font-semibold text-[#F3F4F6]">Реферальная программа 15%</h3>
+                  <Gift size={18} className="text-zinc-200" />
+                  <h3 className="text-sm font-semibold text-zinc-100">Реферальная программа 15%</h3>
                 </div>
-                <p className="text-xs text-[#9CA3AF] leading-relaxed">
-                  Приглашайте коллег по персональной ссылке. Вы получаете <span className="font-semibold text-[#F3F4F6]">15% в кредитах</span> от каждого пополнения приглашенного пользователя.
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Приглашайте коллег по персональной ссылке. Вы получаете <span className="font-semibold text-zinc-100">15% в кредитах</span> от каждого пополнения приглашенного пользователя.
                 </p>
 
                 {/* Referral Link Box */}
-                <div className="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#111216] p-1.5 pl-3">
-                  <span className="text-xs font-mono text-[#9CA3AF] truncate flex-1">
+                <div className="flex items-center gap-2 rounded-lg border border-[#24262D] bg-[#0D0E11] p-1.5 pl-3">
+                  <span className="text-xs font-mono text-zinc-400 truncate flex-1">
                     {referral?.referral_link || "Загрузка ссылки..."}
                   </span>
                   <button
@@ -346,16 +348,16 @@ export default function BillingModal({
 
               {/* Referral Stats */}
               <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-lg border border-white/[0.06] bg-[#242731] p-3 text-center">
-                  <span className="text-[10px] uppercase font-medium text-[#6B7280]">
+                <div className="rounded-lg border border-[#24262D] bg-[#15171C] p-3 text-center">
+                  <span className="text-[11px] uppercase font-medium text-zinc-500">
                     Приглашено
                   </span>
-                  <p className="mt-0.5 text-xl font-semibold font-mono tabular-nums text-[#F3F4F6]">
+                  <p className="mt-0.5 text-xl font-semibold font-mono tabular-nums text-zinc-100">
                     {referral?.invited_count ?? 0}
                   </p>
                 </div>
-                <div className="rounded-lg border border-white/[0.06] bg-[#242731] p-3 text-center">
-                  <span className="text-[10px] uppercase font-medium text-[#6B7280]">
+                <div className="rounded-lg border border-[#24262D] bg-[#15171C] p-3 text-center">
+                  <span className="text-[11px] uppercase font-medium text-zinc-500">
                     Заработано
                   </span>
                   <p className="mt-0.5 text-xl font-semibold font-mono tabular-nums text-[#10B981]">

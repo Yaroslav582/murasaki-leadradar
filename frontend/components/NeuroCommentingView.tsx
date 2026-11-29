@@ -123,25 +123,25 @@ export default function NeuroCommentingView({
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Banner / Explanation */}
-      <div className="rounded-2xl border border-brand-500/20 bg-gradient-to-r from-brand-950/40 via-purple-950/20 to-transparent p-5">
+      <div className="rounded-xl border border-[#24262D] bg-[#111215] p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="flex h-2 w-2 rounded-full bg-emerald-400" />
               <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <Bot className="text-brand-400" size={18} />
+                <Bot className="text-zinc-300" size={18} />
                 Нейрокомментинг постов в каналах
               </h2>
             </div>
-            <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
+            <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">
               Бот отслеживает свежие посты в целевых каналах и мгновенно пишет умный экспертный или вовлекающий
-              комментарий через <strong>MXR (gpt-6-sol)</strong>. Никакого спама — люди видят ценную мысль, открывают
+              комментарий через <strong className="text-zinc-200">MXR (gpt-6-sol)</strong>. Никакого спама — люди видят ценную мысль, открывают
               профиль Murasaki и переходят в портфолио!
             </p>
           </div>
           <button
             onClick={() => setShowAdd(true)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-500/25 hover:bg-brand-600 transition shrink-0"
+            className="btn-primary flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold shrink-0"
           >
             <Plus size={14} />
             Добавить канал
@@ -177,7 +177,7 @@ export default function NeuroCommentingView({
             value={testPostText}
             onChange={(e) => setTestPostText(e.target.value)}
             rows={2}
-            className="w-full rounded-xl border border-white/10 bg-[#0d0d0d] p-3 text-xs text-slate-200 outline-none focus:border-brand-500 transition resize-none"
+            className="input w-full resize-none text-xs"
             placeholder="Вставьте текст любого поста..."
           />
         </div>
@@ -186,26 +186,26 @@ export default function NeuroCommentingView({
           <button
             onClick={handleTestGenerate}
             disabled={generating}
-            className="flex items-center gap-2 rounded-xl bg-brand-500/10 border border-brand-500/30 px-4 py-2 text-xs font-semibold text-brand-300 hover:bg-brand-500/20 transition disabled:opacity-50"
+            className="btn-secondary text-xs disabled:opacity-50"
           >
             {generating ? (
               <RefreshCw className="animate-spin" size={13} />
             ) : (
-              <Zap size={13} className="text-brand-400" />
+              <Zap size={13} className="text-zinc-300" />
             )}
             {generating ? "Генерация ответа через MXR..." : "Сгенерировать вариант комментария"}
           </button>
         </div>
 
         {generatedPreview && (
-          <div className="rounded-xl border border-brand-500/30 bg-brand-500/5 p-4 space-y-1.5 animate-in fade-in duration-200">
-            <div className="flex items-center justify-between text-[11px] text-brand-400 font-semibold">
+          <div className="rounded-xl border border-white/10 bg-[#181A1F] p-4 space-y-1.5 animate-in fade-in duration-200">
+            <div className="flex items-center justify-between text-[11px] text-zinc-300 font-semibold">
               <span>Сгенерированный комментарий от @loves_kyni:</span>
               <span className="text-emerald-400 flex items-center gap-1">
                 <Check size={12} /> Готов к отправке
               </span>
             </div>
-            <p className="text-xs text-slate-100 font-medium leading-relaxed italic">
+            <p className="text-xs text-zinc-100 font-medium leading-relaxed italic">
               «{generatedPreview}»
             </p>
           </div>
@@ -215,14 +215,14 @@ export default function NeuroCommentingView({
       {/* Target Channels Grid */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
             Каналы для комментинга ({targets.length})
           </h3>
-          <span className="text-[11px] text-slate-500">Автоматический ответ на новые посты</span>
+          <span className="text-[11px] text-zinc-500">Автоматический ответ на новые посты</span>
         </div>
 
         {targets.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-white/10 p-8 text-center text-xs text-slate-400">
+          <div className="rounded-xl border border-dashed border-white/10 p-8 text-center text-xs text-zinc-400">
             Каналы пока не добавлены. Добавьте первый канал выше!
           </div>
         ) : (
@@ -230,19 +230,19 @@ export default function NeuroCommentingView({
             {targets.map((t) => (
               <div
                 key={t.id}
-                className="group relative rounded-xl border border-white/10 bg-[#161616] p-4 hover:border-brand-500/30 transition flex flex-col justify-between"
+                className="group relative rounded-xl border border-white/10 bg-[#111215] p-4 hover:border-white/20 transition flex flex-col justify-between"
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h4 className="text-xs font-bold text-white group-hover:text-brand-300 transition">
+                    <div className="min-w-0">
+                      <h4 className="truncate text-xs font-bold text-white transition">
                         {t.title || t.channel_id}
                       </h4>
-                      <p className="text-[11px] text-slate-400 font-mono">{t.channel_id}</p>
+                      <p className="text-[11px] text-zinc-400 font-mono">{t.channel_id}</p>
                     </div>
                     <button
                       onClick={() => handleDeleteTarget(t.id)}
-                      className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition"
+                      className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition"
                       title="Удалить"
                     >
                       <Trash2 size={13} />
@@ -250,10 +250,10 @@ export default function NeuroCommentingView({
                   </div>
 
                   <div className="flex flex-wrap gap-1.5 pt-1">
-                    <span className="rounded-md border border-brand-500/25 bg-brand-500/10 px-2 py-0.5 text-[10px] font-semibold text-brand-300">
+                    <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-zinc-200">
                       Тон: {t.tone}
                     </span>
-                    <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-slate-300 flex items-center gap-1">
+                    <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-zinc-300 flex items-center gap-1">
                       <MessageSquare size={10} />
                       {t.comments_count} комментов
                     </span>
@@ -297,8 +297,8 @@ export default function NeuroCommentingView({
                 className="rounded-xl border border-white/10 bg-[#161616] p-3.5 space-y-2"
               >
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-brand-300">{log.channel_title}</span>
-                  <span className="text-slate-500">
+                  <span className="font-bold text-zinc-200">{log.channel_title}</span>
+                  <span className="text-zinc-500">
                     {new Date(log.created_at).toLocaleString([], {
                       month: "short",
                       day: "numeric",
@@ -307,10 +307,10 @@ export default function NeuroCommentingView({
                     })}
                   </span>
                 </div>
-                <p className="text-xs text-slate-300 bg-black/30 p-2.5 rounded-lg border border-white/5">
+                <p className="text-xs text-zinc-300 bg-black/30 p-2.5 rounded-lg border border-white/5">
                   «{log.comment_text}»
                 </p>
-                <div className="text-[10px] text-slate-500 truncate">
+                <div className="text-[11px] text-zinc-500 truncate">
                   К посту: {log.post_text}
                 </div>
               </div>
@@ -322,41 +322,41 @@ export default function NeuroCommentingView({
       {/* Modal Add Channel */}
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#181818] p-5 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111215] p-5 shadow-2xl space-y-4">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Plus size={16} className="text-brand-400" />
+              <Plus size={16} className="text-zinc-300" />
               Добавить канал для нейрокомментинга
             </h3>
 
             <div className="space-y-3">
               <div className="space-y-1">
-                <label className="text-xs text-slate-400">Юзернейм или ссылка на канал</label>
+                <label className="text-xs text-zinc-400">Юзернейм или ссылка на канал</label>
                 <input
                   type="text"
                   value={channelId}
                   onChange={(e) => setChannelId(e.target.value)}
                   placeholder="@temablog или https://t.me/channel"
-                  className="w-full rounded-xl border border-white/10 bg-[#111] px-3.5 py-2 text-xs text-white outline-none focus:border-brand-500"
+                  className="input text-xs"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs text-slate-400">Название (для удобства)</label>
+                <label className="text-xs text-zinc-400">Название (для удобства)</label>
                 <input
                   type="text"
                   value={channelTitle}
                   onChange={(e) => setChannelTitle(e.target.value)}
                   placeholder="Блог Артемия Лебедева"
-                  className="w-full rounded-xl border border-white/10 bg-[#111] px-3.5 py-2 text-xs text-white outline-none focus:border-brand-500"
+                  className="input text-xs"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs text-slate-400">Стиль и тон комментирования</label>
+                <label className="text-xs text-zinc-400">Стиль и тон комментирования</label>
                 <select
                   value={tone}
                   onChange={(e) => setTone(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#111] px-3.5 py-2 text-xs text-white outline-none focus:border-brand-500"
+                  className="input text-xs"
                 >
                   <option value="expert">Экспертный (Web-разработка, UX/UI, запуск Mini Apps)</option>
                   <option value="witty">Остроумный / Привлекающий внимание юмор</option>
@@ -366,13 +366,13 @@ export default function NeuroCommentingView({
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs text-slate-400">Индивидуальный акцент для нейросети (опционально)</label>
+                <label className="text-xs text-zinc-400">Индивидуальный акцент для нейросети (опционально)</label>
                 <input
                   type="text"
                   value={customPrompt}
                   onChange={(e) => setCustomPrompt(e.target.value)}
                   placeholder="Например: акцентировать внимание на конверсиях и скорости сайта"
-                  className="w-full rounded-xl border border-white/10 bg-[#111] px-3.5 py-2 text-xs text-white outline-none focus:border-brand-500"
+                  className="input text-xs"
                 />
               </div>
             </div>
@@ -380,14 +380,14 @@ export default function NeuroCommentingView({
             <div className="flex justify-end gap-2 pt-2 border-t border-white/10">
               <button
                 onClick={() => setShowAdd(false)}
-                className="rounded-xl border border-white/10 px-4 py-2 text-xs text-slate-300 hover:text-white"
+                className="btn-ghost text-xs"
               >
                 Отмена
               </button>
               <button
                 onClick={handleAddTarget}
                 disabled={adding || !channelId.trim()}
-                className="flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-brand-500/25 disabled:opacity-50"
+                className="btn-primary text-xs disabled:opacity-50"
               >
                 {adding ? <RefreshCw className="animate-spin" size={13} /> : <Plus size={13} />}
                 Добавить канал

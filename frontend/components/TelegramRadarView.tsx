@@ -5,18 +5,22 @@ import {
   Bell,
   BookOpen,
   Bot,
+  Bug,
   Check,
   Clock,
   Code2,
   Copy,
+  Cpu,
   Download,
   Edit3,
   ExternalLink,
   Eye,
+  Globe,
   Image as ImageIcon,
   MessageCircle,
   MessageSquare,
   Moon,
+  Palette,
   Pause,
   Play,
   Plus,
@@ -26,12 +30,16 @@ import {
   Send,
   Settings,
   Share2,
+  Smartphone,
   Sparkles,
   Sun,
   Trash2,
   UserCheck,
   Users,
+  Wand2,
+  Wrench,
   X,
+  Zap,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { triggerHaptic } from "@/lib/telegram";
@@ -190,7 +198,7 @@ export default function TelegramRadarView({
       await api.updateTelegramSettings({ auto_response_enabled: newState });
       setStatus({ ...status, auto_response_enabled: newState });
       showToast(
-        newState ? "🟢 Автоотклик активирован — ловим заказы!" : "⏸ Автоотклик остановлен (на паузе)",
+        newState ? "Автоотклик активирован — ловим заказы" : "Автоотклик остановлен (на паузе)",
         newState ? "success" : "info"
       );
     } catch (err) {
@@ -598,7 +606,7 @@ export default function TelegramRadarView({
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#242731] border border-white/[0.06] text-[#8B5CF6]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#181A1F] border border-white/[0.08] text-zinc-200">
                 <Radio size={14} className={status?.auto_response_enabled ? "animate-pulse" : ""} />
               </span>
               <h2 className="text-xl font-semibold tracking-tight text-[#F3F4F6]">TG-Радар заказов и автопосев</h2>
@@ -663,11 +671,11 @@ export default function TelegramRadarView({
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#242731] px-4 py-2.5 text-xs">
           <div className="flex items-center gap-2">
             {status?.is_in_working_hours ? (
-              <Sun size={15} className="text-amber-400" />
+              <Sun size={15} className="text-amber-400/90" />
             ) : (
-              <Moon size={15} className="text-indigo-400" />
+              <Moon size={15} className="text-zinc-400" />
             )}
-            <span className="text-slate-300 font-medium">
+            <span className="text-zinc-300 font-medium">
               Таймер ловли заказов:{" "}
               <strong className={status?.is_in_working_hours ? "text-emerald-400" : "text-amber-400"}>
                 {status?.working_hours_status_text || "09:00 - 23:00"}
@@ -675,20 +683,20 @@ export default function TelegramRadarView({
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-slate-400">
+          <div className="flex flex-wrap items-center gap-3 text-zinc-400">
             <span>
               Портфолио:{" "}
               <a
                 href={status?.portfolio_url || "https://murasaki-portfolio.vercel.app/"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-brand-300 underline font-mono"
+                className="text-zinc-200 underline decoration-white/25 hover:text-white font-mono"
               >
                 murasaki-portfolio.vercel.app
               </a>
             </span>
             <span className="hidden sm:inline">•</span>
-            <span className="text-slate-300 font-semibold">
+            <span className="text-zinc-300 font-semibold">
               Статус отклика:{" "}
               {status?.auto_response_enabled ? (
                 <span className="text-emerald-400 font-bold">Включен (активен)</span>
@@ -701,38 +709,38 @@ export default function TelegramRadarView({
 
         {/* Quick Stats Grid */}
         <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-white/[0.06] pt-4 sm:grid-cols-4">
-          <div className="rounded-lg border border-white/[0.06] bg-[#242731] p-3">
-            <p className="text-[11px] font-medium text-[#9CA3AF]">Перехвачено заказов</p>
-            <p className="mt-1 text-lg font-semibold font-mono tabular-nums text-[#F3F4F6]">{orders.length}</p>
+          <div className="min-w-0 rounded-lg border border-white/[0.06] bg-[#181A1F] p-3">
+            <p className="truncate text-[11px] font-medium text-zinc-400">Перехвачено заказов</p>
+            <p className="mt-1 text-lg font-semibold font-mono tabular-nums text-zinc-100">{orders.length}</p>
           </div>
-          <div className="rounded-lg border border-white/[0.06] bg-[#242731] p-3">
-            <p className="text-[11px] font-medium text-[#9CA3AF]">Автопосевов сделано</p>
-            <p className="mt-1 text-lg font-semibold font-mono tabular-nums text-[#F3F4F6]">{broadcasts.length}</p>
+          <div className="min-w-0 rounded-lg border border-white/[0.06] bg-[#181A1F] p-3">
+            <p className="truncate text-[11px] font-medium text-zinc-400">Автопосевов сделано</p>
+            <p className="mt-1 text-lg font-semibold font-mono tabular-nums text-zinc-100">{broadcasts.length}</p>
           </div>
-          <div className="rounded-lg border border-white/[0.06] bg-[#242731] p-3">
-            <p className="text-[11px] font-medium text-[#9CA3AF]">Каналов на радаре</p>
-            <p className="mt-1 text-lg font-semibold font-mono tabular-nums text-[#F3F4F6]">{chats.length}</p>
+          <div className="min-w-0 rounded-lg border border-white/[0.06] bg-[#181A1F] p-3">
+            <p className="truncate text-[11px] font-medium text-zinc-400">Каналов на радаре</p>
+            <p className="mt-1 text-lg font-semibold font-mono tabular-nums text-zinc-100">{chats.length}</p>
           </div>
-          <div className="rounded-lg border border-white/[0.06] bg-[#242731] p-3">
-            <p className="text-[11px] font-medium text-[#9CA3AF]">КД отклика</p>
-            <p className="mt-1 text-lg font-semibold font-mono tabular-nums text-[#C4B5FD]">~{delayInput} мин</p>
+          <div className="min-w-0 rounded-lg border border-white/[0.06] bg-[#181A1F] p-3">
+            <p className="truncate text-[11px] font-medium text-zinc-400">КД отклика</p>
+            <p className="mt-1 text-lg font-semibold font-mono tabular-nums text-zinc-200">~{delayInput} мин</p>
           </div>
         </div>
       </div>
 
       {/* Settings Panel (collapsible) */}
       {showSettings && (
-        <div className="rounded-2xl border border-brand-500/30 bg-[#181818] p-5 shadow-2xl space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-white/10 pb-3">
+        <div className="rounded-2xl border border-white/[0.1] bg-[#111215] p-5 space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-white/[0.08] pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500/10 text-brand-400 border border-brand-500/20">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#181A1F] text-zinc-200 border border-white/[0.08]">
                 <Settings size={16} />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   {settingsTab === "radar" ? "Настройки: ТГ Радар заказов" : "Настройки: Автопосев визиток"}
                 </h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-zinc-400">
                   Сохраняются в Supabase и синхронизируются с воркерами на сервере
                 </p>
               </div>
@@ -740,7 +748,7 @@ export default function TelegramRadarView({
 
             {/* Sub-tabs between Radar and Autopost */}
             <div className="flex items-center gap-2">
-              <div className="flex rounded-lg border border-white/[0.06] bg-[#242731] p-1">
+              <div className="flex rounded-lg border border-white/[0.08] bg-[#181A1F] p-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -749,8 +757,8 @@ export default function TelegramRadarView({
                   }}
                   className={`px-3 py-1 rounded text-xs font-semibold transition ${
                     settingsTab === "radar"
-                      ? "bg-brand-500 text-white shadow-sm"
-                      : "text-[#9CA3AF] hover:text-[#F3F4F6]"
+                      ? "bg-[#F4F4F5] text-[#09090B]"
+                      : "text-zinc-400 hover:text-white"
                   }`}
                 >
                   Радар заказов
@@ -763,8 +771,8 @@ export default function TelegramRadarView({
                   }}
                   className={`px-3 py-1 rounded text-xs font-semibold transition ${
                     settingsTab === "autopost"
-                      ? "bg-brand-500 text-white shadow-sm"
-                      : "text-[#9CA3AF] hover:text-[#F3F4F6]"
+                      ? "bg-[#F4F4F5] text-[#09090B]"
+                      : "text-zinc-400 hover:text-white"
                   }`}
                 >
                   Автопосев
@@ -773,9 +781,9 @@ export default function TelegramRadarView({
 
               <button
                 onClick={() => setShowSettings(false)}
-                className="text-xs text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/5 transition"
+                className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] transition"
               >
-                ✕ Закрыть
+                <X size={12} /> Закрыть
               </button>
             </div>
           </div>
@@ -878,18 +886,18 @@ export default function TelegramRadarView({
                     triggerHaptic("medium");
                     setAutoPostingEnabled(!autoPostingEnabled);
                   }}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
                     autoPostingEnabled
-                      ? "bg-emerald-500 text-white shadow-emerald-500/20 shadow-md"
-                      : "bg-white/10 text-slate-400 hover:text-white"
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                      : "bg-white/[0.06] text-zinc-400 hover:text-white border border-white/[0.08]"
                   }`}
                 >
-                  {autoPostingEnabled ? "✓ Включен" : "✕ На паузе"}
+                  {autoPostingEnabled ? <><Check size={12} /> Включен</> : <><Pause size={12} /> На паузе</>}
                 </button>
               </div>
 
               <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-semibold text-slate-300">Периодичность автопосева:</label>
+                <label className="text-xs font-semibold text-zinc-300">Периодичность автопосева:</label>
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                   {[
                     { label: "30 мин", val: 30 },
@@ -905,21 +913,21 @@ export default function TelegramRadarView({
                       onClick={() => setBroadcastInterval(item.val)}
                       className={`rounded-xl p-2 text-center text-xs font-semibold transition ${
                         broadcastInterval === item.val
-                          ? "border border-brand-500 bg-brand-500/20 text-brand-300 shadow-sm"
-                          : "border border-white/10 bg-[#242731] text-slate-400 hover:text-white"
+                          ? "bg-[#F4F4F5] text-[#09090B]"
+                          : "border border-white/[0.08] bg-[#181A1F] text-zinc-400 hover:text-white"
                       }`}
                     >
                       {item.label}
                     </button>
                   ))}
                 </div>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-zinc-500">
                   Минимальный интервал между публикациями промо-визиток по добавленным каналам.
                 </p>
               </div>
 
               <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-semibold text-slate-300">Ссылка на портфолио в визитках</label>
+                <label className="text-xs font-semibold text-zinc-300">Ссылка на портфолио в визитках</label>
                 <input
                   value={portfolioInput}
                   onChange={(e) => setPortfolioInput(e.target.value)}
@@ -928,8 +936,8 @@ export default function TelegramRadarView({
                 />
               </div>
 
-              <div className="rounded-xl border border-white/5 bg-[#242731] p-3.5 sm:col-span-2 flex items-center justify-between text-xs">
-                <span className="text-slate-300">
+              <div className="rounded-xl border border-white/[0.06] bg-[#181A1F] p-3.5 sm:col-span-2 flex items-center justify-between gap-2 text-xs">
+                <span className="text-zinc-300">
                   Управление чатами и каналами для посева ({chats.filter((c) => c.kind === "promo" || c.kind === "both").length} подключено)
                 </span>
                 <button
@@ -938,7 +946,7 @@ export default function TelegramRadarView({
                     setShowSettings(false);
                     setTab("chats");
                   }}
-                  className="text-xs text-brand-300 hover:underline font-semibold"
+                  className="shrink-0 text-xs text-zinc-200 hover:text-white underline decoration-white/30 font-semibold"
                 >
                   Открыть вкладку «Каналы» →
                 </button>
@@ -982,8 +990,8 @@ export default function TelegramRadarView({
             }}
             className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               tab === "orders"
-                ? "bg-[#8B5CF6] text-white"
-                : "border border-white/[0.06] bg-[#242731] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                ? "bg-[#F4F4F5] text-[#09090B]"
+                : "border border-white/[0.08] bg-[#181A1F] text-zinc-400 hover:text-white"
             }`}
           >
             <MessageSquare size={13} />
@@ -997,11 +1005,11 @@ export default function TelegramRadarView({
             }}
             className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               tab === "blog"
-                ? "bg-[#8B5CF6] text-white"
-                : "border border-white/[0.06] bg-[#242731] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                ? "bg-[#F4F4F5] text-[#09090B]"
+                : "border border-white/[0.08] bg-[#181A1F] text-zinc-400 hover:text-white"
             }`}
           >
-            <BookOpen size={13} className={tab === "blog" ? "text-white" : "text-amber-400"} />
+            <BookOpen size={13} />
             Автоблогер
           </button>
 
@@ -1012,11 +1020,11 @@ export default function TelegramRadarView({
             }}
             className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               tab === "comments"
-                ? "bg-[#8B5CF6] text-white"
-                : "border border-white/[0.06] bg-[#242731] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                ? "bg-[#F4F4F5] text-[#09090B]"
+                : "border border-white/[0.08] bg-[#181A1F] text-zinc-400 hover:text-white"
             }`}
           >
-            <MessageCircle size={13} className={tab === "comments" ? "text-white" : "text-[#8B5CF6]"} />
+            <MessageCircle size={13} />
             Нейрокомментинг
           </button>
 
@@ -1027,11 +1035,11 @@ export default function TelegramRadarView({
             }}
             className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               tab === "scraper"
-                ? "bg-[#8B5CF6] text-white"
-                : "border border-white/[0.06] bg-[#242731] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                ? "bg-[#F4F4F5] text-[#09090B]"
+                : "border border-white/[0.08] bg-[#181A1F] text-zinc-400 hover:text-white"
             }`}
           >
-            <UserCheck size={13} className={tab === "scraper" ? "text-white" : "text-emerald-400"} />
+            <UserCheck size={13} />
             Парсер чатов
           </button>
 
@@ -1042,11 +1050,11 @@ export default function TelegramRadarView({
             }}
             className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               tab === "stories"
-                ? "bg-[#8B5CF6] text-white"
-                : "border border-white/[0.06] bg-[#242731] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                ? "bg-[#F4F4F5] text-[#09090B]"
+                : "border border-white/[0.08] bg-[#181A1F] text-zinc-400 hover:text-white"
             }`}
           >
-            <Eye size={13} className={tab === "stories" ? "text-white" : "text-amber-400"} />
+            <Eye size={13} />
             Stories
           </button>
 
@@ -1057,8 +1065,8 @@ export default function TelegramRadarView({
             }}
             className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               tab === "promo"
-                ? "bg-[#8B5CF6] text-white"
-                : "border border-white/[0.06] bg-[#242731] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                ? "bg-[#F4F4F5] text-[#09090B]"
+                : "border border-white/[0.08] bg-[#181A1F] text-zinc-400 hover:text-white"
             }`}
           >
             <Share2 size={13} />
@@ -1072,8 +1080,8 @@ export default function TelegramRadarView({
             }}
             className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               tab === "chats"
-                ? "bg-[#8B5CF6] text-white"
-                : "border border-white/[0.06] bg-[#242731] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                ? "bg-[#F4F4F5] text-[#09090B]"
+                : "border border-white/[0.08] bg-[#181A1F] text-zinc-400 hover:text-white"
             }`}
           >
             <Users size={13} />
@@ -1109,10 +1117,10 @@ export default function TelegramRadarView({
                 triggerHaptic("light");
                 setShowTGStatModal(true);
               }}
-              className="btn-secondary text-xs flex items-center gap-1.5 bg-gradient-to-r from-violet-600/20 to-brand-500/20 text-brand-300 border border-brand-500/30 hover:border-brand-500/50 shadow-sm"
+              className="btn-secondary text-xs flex items-center gap-1.5"
               title="Поиск супергрупп и чатов через официальный TGStat API"
             >
-              <Sparkles size={13} className="text-amber-400" />
+              <Search size={13} />
               <span>Поиск чатов в TGStat</span>
             </button>
             <button onClick={() => setShowAddChat(true)} className="btn-primary text-xs">
@@ -1127,17 +1135,17 @@ export default function TelegramRadarView({
       {tab === "orders" && (
         <div className="space-y-4">
           {/* Universal Freelance & Kwork Project Constructor */}
-          <div className="rounded-2xl border border-amber-500/25 bg-[#1B1D24] p-4 shadow-lg">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#111215] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300 text-base">
-                  ⚡
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#181A1F] text-zinc-200">
+                  <Zap size={15} />
                 </span>
-                <div>
-                  <h3 className="text-sm font-bold text-white">
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold text-white">
                     Конструктор проектов для Kwork и фриланса (Сайты · Боты · Mini App · Парсеры)
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-zinc-400">
                     Вставь ТЗ заказчика — Радар соберёт готовый сайт/бота/скрипт + архив/демо-ссылку и отклик
                   </p>
                 </div>
@@ -1145,7 +1153,7 @@ export default function TelegramRadarView({
               <button
                 type="button"
                 onClick={() => setShowKworkBuilder((v) => !v)}
-                className="rounded-lg border border-white/10 bg-[#242731] px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:text-white"
+                className="rounded-lg border border-white/[0.08] bg-[#181A1F] px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:text-white"
               >
                 {showKworkBuilder ? "Свернуть" : "Развернуть"}
               </button>
@@ -1154,33 +1162,34 @@ export default function TelegramRadarView({
             {showKworkBuilder && (
               <div className="mt-4 grid gap-4 lg:grid-cols-12">
                 {/* Left: Input Brief + Options */}
-                <div className="space-y-3 lg:col-span-5">
+                <div className="min-w-0 space-y-3 lg:col-span-5">
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-300">
+                    <label className="mb-1.5 block text-[11px] font-semibold text-zinc-300">
                       Тип результата
                     </label>
                     <div className="flex flex-wrap gap-1.5">
                       {(
                         [
-                          { id: "auto", label: "✨ Авто" },
-                          { id: "site", label: "🌐 Сайт / Лендинг" },
-                          { id: "bot", label: "🤖 Telegram-бот" },
-                          { id: "miniapp", label: "📱 Mini App" },
-                          { id: "parser", label: "🕷 Парсер" },
-                          { id: "other", label: "⚙️ Скрипт / другое" },
+                          { id: "auto", label: "Авто", Icon: Wand2 },
+                          { id: "site", label: "Сайт / Лендинг", Icon: Globe },
+                          { id: "bot", label: "Telegram-бот", Icon: Bot },
+                          { id: "miniapp", label: "Mini App", Icon: Smartphone },
+                          { id: "parser", label: "Парсер", Icon: Bug },
+                          { id: "other", label: "Скрипт / другое", Icon: Cpu },
                         ] as const
-                      ).map((t) => (
+                      ).map(({ id, label, Icon }) => (
                         <button
-                          key={t.id}
+                          key={id}
                           type="button"
-                          onClick={() => setProjectType(t.id)}
-                          className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
-                            projectType === t.id
-                              ? "bg-brand-500 text-white"
-                              : "border border-white/10 bg-[#242731] text-slate-300 hover:text-white"
+                          onClick={() => setProjectType(id)}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
+                            projectType === id
+                              ? "bg-[#F4F4F5] text-[#09090B]"
+                              : "border border-white/[0.08] bg-[#181A1F] text-zinc-300 hover:text-white"
                           }`}
                         >
-                          {t.label}
+                          <Icon size={12} />
+                          <span>{label}</span>
                         </button>
                       ))}
                     </div>
@@ -1202,29 +1211,30 @@ export default function TelegramRadarView({
                   />
 
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-300">
+                    <label className="mb-1.5 block text-[11px] font-semibold text-zinc-300">
                       Стиль отклика
                     </label>
                     <div className="flex flex-wrap gap-1.5">
                       {(
                         [
-                          { id: "balanced", label: "Деловой" },
-                          { id: "short", label: "Короткий" },
-                          { id: "demo_first", label: "🎨 С мини-демо" },
-                          { id: "expert", label: "🛠 Экспертный" },
+                          { id: "balanced", label: "Деловой", Icon: null },
+                          { id: "short", label: "Короткий", Icon: null },
+                          { id: "demo_first", label: "С мини-демо", Icon: Palette },
+                          { id: "expert", label: "Экспертный", Icon: Wrench },
                         ] as const
-                      ).map((item) => (
+                      ).map(({ id, label, Icon }) => (
                         <button
-                          key={item.id}
+                          key={id}
                           type="button"
-                          onClick={() => setKworkStyle(item.id)}
-                          className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
-                            kworkStyle === item.id
-                              ? "bg-amber-500 text-black"
-                              : "border border-white/10 bg-[#242731] text-slate-300 hover:text-white"
+                          onClick={() => setKworkStyle(id)}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
+                            kworkStyle === id
+                              ? "bg-[#F4F4F5] text-[#09090B]"
+                              : "border border-white/[0.08] bg-[#181A1F] text-zinc-300 hover:text-white"
                           }`}
                         >
-                          {item.label}
+                          {Icon && <Icon size={12} />}
+                          <span>{label}</span>
                         </button>
                       ))}
                     </div>
@@ -1288,16 +1298,16 @@ export default function TelegramRadarView({
                 </div>
 
                 {/* Right: Result Tabs (Built Project Preview/Code + Proposal) */}
-                <div className="flex flex-col rounded-xl border border-white/10 bg-[#14161D] p-3.5 lg:col-span-7">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
-                    <div className="flex items-center gap-1.5">
+                <div className="min-w-0 flex flex-col rounded-xl border border-white/[0.08] bg-[#0D0E11] p-3.5 lg:col-span-7">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => setResultTab("project")}
                         className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                           resultTab === "project"
-                            ? "bg-brand-500 text-white"
-                            : "bg-white/[0.04] text-slate-400 hover:text-white"
+                            ? "bg-[#F4F4F5] text-[#09090B]"
+                            : "bg-white/[0.04] text-zinc-400 hover:text-white"
                         }`}
                       >
                         <Code2 size={13} />
@@ -1308,8 +1318,8 @@ export default function TelegramRadarView({
                         onClick={() => setResultTab("proposal")}
                         className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                           resultTab === "proposal"
-                            ? "bg-amber-500 text-black font-bold"
-                            : "bg-white/[0.04] text-slate-400 hover:text-white"
+                            ? "bg-[#F4F4F5] text-[#09090B]"
+                            : "bg-white/[0.04] text-zinc-400 hover:text-white"
                         }`}
                       >
                         <MessageSquare size={13} />
@@ -1318,13 +1328,13 @@ export default function TelegramRadarView({
                     </div>
 
                     {builtProject && (
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {builtProject.preview_url && (
                           <a
                             href={builtProject.preview_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                            className="flex items-center gap-1 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20"
                           >
                             <ExternalLink size={12} />
                             Открыть демо
@@ -1333,7 +1343,7 @@ export default function TelegramRadarView({
                         <button
                           type="button"
                           onClick={handleDownloadBuiltZip}
-                          className="flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/10"
+                          className="flex items-center gap-1 rounded-lg border border-white/[0.12] bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-zinc-100 hover:bg-white/[0.08]"
                         >
                           <Download size={12} />
                           Скачать ZIP
@@ -1345,13 +1355,13 @@ export default function TelegramRadarView({
                   {resultTab === "project" ? (
                     builtProject ? (
                       <div className="flex flex-1 flex-col gap-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-[#1B1E28] px-3 py-2 text-xs">
-                          <div>
-                            <p className="font-bold text-white">{builtProject.project_title}</p>
-                            <p className="text-[11px] text-slate-400">{builtProject.stack_summary}</p>
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-[#181A1F] px-3 py-2 text-xs">
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-white">{builtProject.project_title}</p>
+                            <p className="text-[11px] text-zinc-400">{builtProject.stack_summary}</p>
                           </div>
                           {builtProject.preview_url && (
-                            <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+                            <span className="shrink-0 rounded bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 font-mono text-[11px] text-emerald-300">
                               Live URL готов
                             </span>
                           )}
@@ -1403,8 +1413,8 @@ export default function TelegramRadarView({
                                     }}
                                     className={`rounded-md px-2.5 py-1 font-mono text-[11px] transition ${
                                       selectedFileIndex === idx
-                                        ? "bg-brand-500/25 text-brand-200 border border-brand-500/40"
-                                        : "border border-white/10 bg-[#242731] text-slate-400 hover:text-white"
+                                        ? "bg-[#F4F4F5] text-[#09090B] font-semibold"
+                                        : "border border-white/[0.08] bg-[#181A1F] text-zinc-400 hover:text-white"
                                     }`}
                                   >
                                     {f.path}
@@ -1461,7 +1471,7 @@ export default function TelegramRadarView({
                             type="button"
                             onClick={() => handleGenerateKworkDraft("short")}
                             disabled={generatingKworkDraft || kworkOrderText.trim().length < 10}
-                            className="rounded-md border border-white/10 bg-[#242731] px-2 py-1 text-[10px] text-slate-300 hover:text-white"
+                            className="rounded-md border border-white/[0.08] bg-[#181A1F] px-2.5 py-1 text-[11px] text-zinc-300 hover:text-white"
                           >
                             Короче
                           </button>
@@ -1471,8 +1481,8 @@ export default function TelegramRadarView({
                             disabled={!kworkDraft.trim()}
                             className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
                               copiedKworkDraft
-                                ? "bg-emerald-500 text-white"
-                                : "bg-brand-500/20 text-brand-300 hover:bg-brand-500/30 disabled:opacity-40"
+                                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                                : "border border-white/[0.1] bg-white/[0.06] text-zinc-200 hover:bg-white/[0.1] disabled:opacity-40"
                             }`}
                           >
                             {copiedKworkDraft ? <Check size={12} /> : <Copy size={12} />}
@@ -1501,47 +1511,50 @@ export default function TelegramRadarView({
               <button
                 onClick={() => setOrderSourceFilter("all")}
                 className={`rounded-lg px-2.5 py-1 font-semibold transition ${
-                  orderSourceFilter === "all" ? "bg-brand-500 text-white" : "bg-white/[0.04] text-slate-400 hover:text-white"
+                  orderSourceFilter === "all" ? "bg-[#F4F4F5] text-[#09090B]" : "bg-white/[0.04] text-zinc-400 hover:text-white"
                 }`}
               >
                 Все заказы ({orders.length})
               </button>
               <button
                 onClick={() => setOrderSourceFilter("kwork")}
-                className={`flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition ${
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold transition ${
                   orderSourceFilter === "kwork"
-                    ? "bg-amber-500 text-black font-bold"
-                    : "bg-amber-500/10 text-amber-300 hover:bg-amber-500/20"
+                    ? "bg-[#F4F4F5] text-[#09090B]"
+                    : "border border-white/[0.06] bg-white/[0.03] text-zinc-300 hover:text-white"
                 }`}
               >
-                <span>🟠 Kwork</span>
-                <span className="text-[10px] opacity-80">
+                <span className="h-2 w-2 rounded-full bg-amber-400" />
+                <span>Kwork</span>
+                <span className="text-[11px] opacity-75">
                   ({orders.filter((o) => o.source === "kwork").length})
                 </span>
               </button>
               <button
                 onClick={() => setOrderSourceFilter("fl")}
-                className={`flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition ${
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold transition ${
                   orderSourceFilter === "fl"
-                    ? "bg-sky-500 text-white font-bold"
-                    : "bg-sky-500/10 text-sky-300 hover:bg-sky-500/20"
+                    ? "bg-[#F4F4F5] text-[#09090B]"
+                    : "border border-white/[0.06] bg-white/[0.03] text-zinc-300 hover:text-white"
                 }`}
               >
-                <span>🔵 FL.ru</span>
-                <span className="text-[10px] opacity-80">
+                <span className="h-2 w-2 rounded-full bg-sky-400" />
+                <span>FL.ru</span>
+                <span className="text-[11px] opacity-75">
                   ({orders.filter((o) => o.source === "fl").length})
                 </span>
               </button>
               <button
                 onClick={() => setOrderSourceFilter("telegram")}
-                className={`flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition ${
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold transition ${
                   orderSourceFilter === "telegram"
-                    ? "bg-indigo-500 text-white font-bold"
-                    : "bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20"
+                    ? "bg-[#F4F4F5] text-[#09090B]"
+                    : "border border-white/[0.06] bg-white/[0.03] text-zinc-300 hover:text-white"
                 }`}
               >
-                <span>✈️ Telegram</span>
-                <span className="text-[10px] opacity-80">
+                <Send size={11} />
+                <span>Telegram</span>
+                <span className="text-[11px] opacity-75">
                   ({orders.filter((o) => !o.source || o.source === "telegram").length})
                 </span>
               </button>
@@ -1564,11 +1577,11 @@ export default function TelegramRadarView({
               <button
                 onClick={handleSyncExternal}
                 disabled={syncingExternal}
-                className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
+                className="flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-[#181A1F] px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.06] hover:text-white"
                 title="Спарсить свежие заказы с бирж Kwork и FL.ru"
               >
-                {syncingExternal ? <Spinner size={12} /> : <Sparkles size={12} />}
-                Собрать с Kwork & FL ⚡️
+                {syncingExternal ? <Spinner size={12} /> : <Zap size={12} />}
+                Собрать с Kwork & FL
               </button>
             </div>
           </div>
@@ -1586,8 +1599,8 @@ export default function TelegramRadarView({
                   ? `Нет заказов из источника «${orderSourceFilter.toUpperCase()}»`
                   : "Пока нет перехваченных заказов"}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Нажмите «Собрать с Kwork & FL ⚡️» или «Симулировать заказ», чтобы наполнить радар.
+              <p className="mt-1 text-xs text-zinc-500">
+                Нажмите «Собрать с Kwork & FL» или «Симулировать заказ», чтобы наполнить радар.
               </p>
             </div>
           ) : (
@@ -1615,12 +1628,12 @@ export default function TelegramRadarView({
                       <div className="flex flex-wrap items-center gap-2">
                         {/* Source Tag Badge */}
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${
+                          className={`rounded-md px-2 py-0.5 text-[11px] font-medium border ${
                             isKwork
-                              ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                              ? "bg-amber-500/10 text-amber-300 border-amber-500/25"
                               : isFL
-                                ? "bg-sky-500/15 text-sky-300 border-sky-500/30"
-                                : "bg-indigo-500/15 text-indigo-300 border-indigo-500/30"
+                                ? "bg-sky-500/10 text-sky-300 border-sky-500/25"
+                                : "bg-white/[0.05] text-zinc-300 border-white/[0.08]"
                           }`}
                         >
                           {isKwork ? "Kwork.ru" : isFL ? "FL.ru" : "Telegram"}
@@ -1633,7 +1646,7 @@ export default function TelegramRadarView({
                             href={`https://t.me/${order.author_username}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-brand-300 hover:underline"
+                            className="inline-flex items-center gap-1 text-xs text-zinc-300 hover:text-white underline decoration-white/25"
                           >
                             @{order.author_username} <ExternalLink size={11} />
                           </a>
@@ -1661,52 +1674,54 @@ export default function TelegramRadarView({
                           </span>
                         )}
                         <span
-                          className={`rounded-lg px-2 py-0.5 text-xs font-semibold ${
+                          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ${
                             isSent
-                              ? "border border-emerald-400/30 bg-emerald-400/15 text-emerald-300"
+                              ? "border border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
                               : isSkipped
-                                ? "border border-slate-700 bg-slate-800 text-slate-400"
-                                : "border border-amber-400/30 bg-amber-400/15 text-amber-300 animate-pulse"
+                                ? "border border-white/[0.06] bg-white/[0.04] text-zinc-400"
+                                : "border border-amber-500/25 bg-amber-500/10 text-amber-300"
                           }`}
                         >
-                          {isSent
-                            ? "✓ Отклик отправлен"
-                            : isSkipped
-                              ? "Пропущен"
-                              : countdown
-                                ? `⏳ Отправка через ${countdown}`
-                                : "В очереди (~10 мин)"}
+                          {isSent ? (
+                            <><Check size={11} /> Отклик отправлен</>
+                          ) : isSkipped ? (
+                            "Пропущен"
+                          ) : countdown ? (
+                            <><Clock size={11} /> Отправка через {countdown}</>
+                          ) : (
+                            "В очереди (~10 мин)"
+                          )}
                         </span>
                       </div>
                     </div>
 
                     {/* Raw Order Text */}
-                    <div className="mt-3 rounded-xl border border-white/[0.05] bg-[#1a1a1a] p-3 text-xs leading-relaxed text-slate-300">
-                      <p className="font-semibold text-slate-400 mb-1">Задача заказчика:</p>
+                    <div className="mt-3 rounded-xl border border-white/[0.06] bg-[#14161A] p-3 text-xs leading-relaxed text-zinc-300">
+                      <p className="font-semibold text-zinc-400 mb-1">Задача заказчика:</p>
                       {order.raw_text}
                     </div>
 
                     {/* AI Generated Response */}
                     {order.response_text && (
-                      <div className="mt-3 rounded-xl border border-brand-500/20 bg-brand-500/[0.04] p-3.5">
-                        <div className="flex items-center justify-between text-xs text-brand-300 font-semibold mb-1.5">
+                      <div className="mt-3 rounded-xl border border-white/[0.08] bg-[#181A1F] p-3.5">
+                        <div className="flex items-center justify-between text-xs text-zinc-200 font-semibold mb-1.5">
                           <span className="flex items-center gap-1.5">
                             <Bot size={13} /> Персональный вежливый отклик:
                           </span>
                           <button
                             onClick={() => copyText(order.id, order.response_text || "")}
-                            className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-white"
+                            className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-white"
                           >
                             {copiedId === order.id ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
                             Копировать
                           </button>
                         </div>
-                        <p className="text-xs leading-relaxed text-slate-200">{order.response_text}</p>
+                        <p className="text-xs leading-relaxed text-zinc-200">{order.response_text}</p>
                       </div>
                     )}
 
                     {/* Order Footer & Actions */}
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.05] pt-3 text-xs text-slate-500">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-3 text-xs text-zinc-500">
                       <span className="flex items-center gap-1.5">
                         <Clock size={12} /> Обнаружен: {formatDate(order.created_at)}
                       </span>
@@ -1715,13 +1730,13 @@ export default function TelegramRadarView({
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleSkip(order.id)}
-                            className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-400 hover:bg-white/5 hover:text-white"
+                            className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs text-zinc-400 hover:bg-white/[0.04] hover:text-white"
                           >
                             Пропустить
                           </button>
                           <button
                             onClick={() => handleSendNow(order.id)}
-                            className="rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-600 shadow-md shadow-brand-500/20"
+                            className="btn-primary px-3 py-1.5 text-xs"
                           >
                             Отправить прямо сейчас
                           </button>
@@ -1773,10 +1788,12 @@ export default function TelegramRadarView({
           {/* Portfolio Screenshot Hero Card */}
           <div className="rounded-2xl border border-white/10 bg-[#161616] p-4 text-xs text-slate-300">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-2.5">
-              <div className="flex items-center gap-2">
-                <ImageIcon size={16} className="text-brand-400" />
+              <div className="flex flex-wrap items-center gap-2">
+                <ImageIcon size={16} className="text-zinc-300" />
                 <span className="font-semibold text-white">Скриншот первой страницы портфолио</span>
-                <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-400 font-medium">✓ Фото-пост (без плашек)</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] text-emerald-300 font-medium">
+                  <Check size={11} /> Фото-пост (без плашек)
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -1840,9 +1857,11 @@ export default function TelegramRadarView({
                 <div className="rounded-xl border border-white/[0.05] bg-[#1a1a1a] p-3.5 text-xs leading-relaxed text-slate-200 whitespace-pre-line">
                   {b.message_text}
                 </div>
-                <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500">
+                <div className="mt-3 flex items-center justify-between text-[11px] text-zinc-500">
                   <span className="font-mono">Ссылка: {b.portfolio_url}</span>
-                  <span className="text-emerald-400 font-semibold">✓ Опубликовано</span>
+                  <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
+                    <Check size={12} /> Опубликовано
+                  </span>
                 </div>
               </div>
             ))
@@ -1854,20 +1873,20 @@ export default function TelegramRadarView({
       {tab === "chats" && (
         <div className="space-y-4">
           {/* TGStat Pro Discovery Banner */}
-          <div className="relative overflow-hidden rounded-2xl border border-violet-500/30 bg-gradient-to-r from-violet-950/40 via-[#1F1E2E] to-brand-950/30 p-4 text-xs shadow-lg">
+          <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111215] p-4 text-xs">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-600/20 border border-violet-500/40 text-violet-300">
-                  <Sparkles size={18} className="text-amber-400" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#181A1F] border border-white/[0.08] text-zinc-200">
+                  <Search size={16} />
                 </div>
-                <div>
-                  <h4 className="font-bold text-white flex items-center gap-2">
+                <div className="min-w-0">
+                  <h4 className="font-bold text-white flex flex-wrap items-center gap-2">
                     Авто-поиск целевых чатов через TGStat
-                    <span className="rounded-full bg-violet-500/20 px-1.5 py-0.2 text-[10px] text-violet-300 font-semibold border border-violet-500/30">
+                    <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] text-zinc-200 font-medium border border-white/[0.08]">
                       PRO
                     </span>
                   </h4>
-                  <p className="text-slate-400 text-[11px] mt-0.5">
+                  <p className="text-zinc-400 text-[11px] mt-0.5">
                     Находите живые супергруппы по ключевым словам («фриланс заказы», «веб-разработка», «дизайн») и добавляйте в радар в 1 клик
                   </p>
                 </div>
@@ -1877,7 +1896,7 @@ export default function TelegramRadarView({
                   triggerHaptic("medium");
                   setShowTGStatModal(true);
                 }}
-                className="btn-primary text-xs shrink-0 py-1.5 px-3 bg-gradient-to-r from-violet-600 to-brand-500 hover:from-violet-500 hover:to-brand-400 shadow-md shadow-violet-900/40 flex items-center gap-1.5"
+                className="btn-primary text-xs shrink-0 py-1.5 px-3 flex items-center gap-1.5"
               >
                 <Search size={12} />
                 <span>Найти чаты в TGStat</span>
@@ -1886,12 +1905,12 @@ export default function TelegramRadarView({
           </div>
 
           {/* Subfilter */}
-          <div className="flex items-center gap-2 border-b border-white/10 pb-3 text-xs">
-            <span className="text-slate-400 mr-2">Фильтр:</span>
+          <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] pb-3 text-xs">
+            <span className="text-zinc-400 mr-1">Фильтр:</span>
             <button
               onClick={() => setChatFilter("all")}
               className={`rounded-lg px-2.5 py-1 font-semibold transition ${
-                chatFilter === "all" ? "bg-brand-500 text-white" : "bg-white/[0.04] text-slate-400 hover:text-white"
+                chatFilter === "all" ? "bg-[#F4F4F5] text-[#09090B]" : "bg-white/[0.04] text-zinc-400 hover:text-white"
               }`}
             >
               Все ({chats.length})
@@ -1899,7 +1918,7 @@ export default function TelegramRadarView({
             <button
               onClick={() => setChatFilter("orders")}
               className={`rounded-lg px-2.5 py-1 font-semibold transition ${
-                chatFilter === "orders" ? "bg-brand-500 text-white" : "bg-white/[0.04] text-slate-400 hover:text-white"
+                chatFilter === "orders" ? "bg-[#F4F4F5] text-[#09090B]" : "bg-white/[0.04] text-zinc-400 hover:text-white"
               }`}
             >
               Поиск заказов ({chats.filter((c) => c.kind === "orders" || c.kind === "both").length})
@@ -1907,7 +1926,7 @@ export default function TelegramRadarView({
             <button
               onClick={() => setChatFilter("promo")}
               className={`rounded-lg px-2.5 py-1 font-semibold transition ${
-                chatFilter === "promo" ? "bg-brand-500 text-white" : "bg-white/[0.04] text-slate-400 hover:text-white"
+                chatFilter === "promo" ? "bg-[#F4F4F5] text-[#09090B]" : "bg-white/[0.04] text-zinc-400 hover:text-white"
               }`}
             >
               Автопостинг промо ({chats.filter((c) => c.kind === "promo" || c.kind === "both").length})
@@ -1920,7 +1939,7 @@ export default function TelegramRadarView({
               return (
                 <div
                   key={c.id}
-                  className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#161616] p-4 shadow-md transition hover:border-white/20"
+                  className="min-w-0 flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#111215] p-4 transition hover:border-white/[0.16]"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -1930,7 +1949,7 @@ export default function TelegramRadarView({
                           href={`https://t.me/${c.chat_id.replace("@", "")}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs text-brand-300 hover:underline inline-flex items-center gap-1"
+                          className="text-xs text-zinc-400 hover:text-white underline decoration-white/20 inline-flex items-center gap-1"
                         >
                           {c.chat_id} <ExternalLink size={10} />
                         </a>
@@ -1948,16 +1967,16 @@ export default function TelegramRadarView({
                     </div>
 
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <span className="rounded bg-white/[0.05] px-2 py-0.5 text-[10px] text-slate-300 font-semibold uppercase">
+                      <span className="rounded bg-white/[0.05] px-2 py-0.5 text-[11px] text-zinc-300 font-medium">
                         {c.kind === "orders" ? "Только заказы" : c.kind === "promo" ? "Только промо" : "Заказы + Промо"}
                       </span>
 
                       {isPromoEligible && (
                         <span
-                          className={`rounded px-2 py-0.5 text-[10px] font-bold ${
+                          className={`rounded px-2 py-0.5 text-[11px] font-medium ${
                             c.auto_post_enabled
-                              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                              : "bg-white/[0.04] text-slate-500"
+                              ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/25"
+                              : "bg-white/[0.04] text-zinc-500"
                           }`}
                         >
                           {c.auto_post_enabled ? `Автопост: каждые ${c.cooldown_minutes} мин` : "Автопост: выключен"}
@@ -1967,18 +1986,18 @@ export default function TelegramRadarView({
 
                     {/* Custom text preview */}
                     {isPromoEligible && (
-                      <div className="mt-2.5 rounded-lg border border-white/[0.05] bg-[#1a1a1a] p-2 text-[11px] text-slate-400">
+                      <div className="mt-2.5 rounded-lg border border-white/[0.06] bg-[#181A1F] p-2.5 text-[11px] text-zinc-400">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-medium text-slate-300">Текст публикации:</span>
+                          <span className="font-medium text-zinc-300">Текст публикации:</span>
                           <button
                             onClick={() => handleOpenEditCustomText(c)}
-                            className="inline-flex items-center gap-1 text-[10px] text-brand-400 hover:underline"
+                            className="inline-flex items-center gap-1 text-[11px] text-zinc-300 hover:text-white hover:underline"
                           >
-                            <Edit3 size={10} /> Изменить
+                            <Edit3 size={11} /> Изменить
                           </button>
                         </div>
-                        <p className="line-clamp-2 italic text-slate-300">
-                          {c.custom_text || "✨ Автогенерация уникального текста через AI"}
+                        <p className="line-clamp-2 italic text-zinc-300">
+                          {c.custom_text || "Автогенерация уникального текста через AI"}
                         </p>
                       </div>
                     )}
@@ -1993,8 +2012,8 @@ export default function TelegramRadarView({
                           onClick={() => handleToggleChatAutoPost(c)}
                           className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
                             c.auto_post_enabled
-                              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                              : "border border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"
+                              ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
+                              : "border border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white"
                           }`}
                         >
                           {c.auto_post_enabled ? "В автопостинге" : "+ Включить автопост"}
@@ -2004,7 +2023,7 @@ export default function TelegramRadarView({
                         <select
                           value={c.cooldown_minutes || 120}
                           onChange={(e) => handleChangeCooldown(c, Number(e.target.value))}
-                          className="rounded-lg border border-white/10 bg-black/40 px-2 py-1 text-[11px] text-slate-300 focus:outline-none"
+                          className="rounded-lg border border-white/10 bg-[#181A1F] px-2 py-1 text-[11px] text-zinc-300 focus:outline-none"
                         >
                           {COOLDOWN_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -2015,15 +2034,16 @@ export default function TelegramRadarView({
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-slate-500">
+                        <span className="text-[11px] text-zinc-500">
                           {c.auto_post_enabled ? formatNextPost(c.next_post_at) : ""}
                         </span>
                         <button
                           onClick={() => handlePostNowToChat(c.id, c.title)}
-                          className="rounded-lg bg-white/[0.06] hover:bg-brand-500 hover:text-white px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition"
+                          className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.05] hover:bg-[#F4F4F5] hover:text-[#09090B] px-2.5 py-1 text-[11px] font-semibold text-zinc-200 transition"
                           title="Опубликовать в этот канал прямо сейчас"
                         >
-                          Пост сейчас 🚀
+                          <Send size={11} />
+                          Пост сейчас
                         </button>
                       </div>
                     </div>
@@ -2038,20 +2058,20 @@ export default function TelegramRadarView({
       {/* Edit Custom Text Modal */}
       {editingChat && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#161616] p-5 shadow-2xl">
+          <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#111215] p-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Edit3 size={15} className="text-brand-400" /> Текст для «{editingChat.title}»
+                <Edit3 size={15} className="text-zinc-300" /> Текст для «{editingChat.title}»
               </h3>
-              <button onClick={() => setEditingChat(null)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setEditingChat(null)} className="text-zinc-400 hover:text-white">
                 <X size={16} />
               </button>
             </div>
 
             <div className="mt-4 space-y-3">
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-zinc-400">
                 Задайте собственный индивидуальный текст для этого канала. Переменная{" "}
-                <code className="text-brand-300">{"{portfolio}"}</code> автоматически заменяется на вашу ссылку портфолио.
+                <code className="text-zinc-200">{"{portfolio}"}</code> автоматически заменяется на вашу ссылку портфолио.
                 Если оставить поле пустым — нейросеть будет генерировать уникальные варианты перед каждой публикацией.
               </p>
 
@@ -2063,15 +2083,15 @@ export default function TelegramRadarView({
                 className="input font-mono text-xs leading-relaxed"
               />
 
-              <div className="flex justify-between items-center text-[11px] text-slate-500">
+              <div className="flex justify-between items-center text-[11px] text-zinc-500">
                 <button
                   type="button"
                   onClick={() =>
                     setCustomTextDraft(
-                      "⚡️ Разработка современных сайтов, лендингов и Telegram Mini Apps под ключ.\n\nПортфолио проектов: {portfolio}\nСвязь: @loves_kyni"
+                      "Разработка современных сайтов, лендингов и Telegram Mini Apps под ключ.\n\nПортфолио проектов: {portfolio}\nСвязь: @loves_kyni"
                     )
                   }
-                  className="text-brand-400 hover:underline"
+                  className="text-zinc-300 hover:text-white underline decoration-white/25"
                 >
                   Вставить шаблон
                 </button>

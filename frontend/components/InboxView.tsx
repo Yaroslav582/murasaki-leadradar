@@ -32,21 +32,21 @@ const STATUS_BADGES: Record<
   },
   ai_handling: {
     label: "AI-дожим",
-    bg: "bg-[rgba(139,92,246,0.14)]",
-    text: "text-[#C4B5FD]",
-    border: "border-[rgba(139,92,246,0.3)]",
+    bg: "bg-[#181A1F]",
+    text: "text-zinc-200",
+    border: "border-[#2C2F37]",
   },
   manual: {
     label: "Вручную",
-    bg: "bg-[#242731]",
-    text: "text-[#9CA3AF]",
-    border: "border-white/[0.06]",
+    bg: "bg-[#181A1F]",
+    text: "text-zinc-400",
+    border: "border-[#24262D]",
   },
   deal: {
-    label: "Сделка 🔥",
-    bg: "bg-[rgba(16,185,129,0.12)]",
-    text: "text-[#10B981]",
-    border: "border-emerald-500/25",
+    label: "Сделка",
+    bg: "bg-emerald-500/10",
+    text: "text-emerald-300",
+    border: "border-emerald-500/20",
   },
 };
 
@@ -68,13 +68,13 @@ function Switch({
       }}
       className={`relative h-4 w-7 shrink-0 rounded-full border transition ${
         checked
-          ? "border-brand-500/60 bg-brand-500 shadow-[0_0_8px_rgba(139,92,246,0.35)]"
-          : "border-white/10 bg-[#242731]"
+          ? "border-[#F4F4F5] bg-[#F4F4F5]"
+          : "border-[#2A2D36] bg-[#181A1F]"
       }`}
     >
       <span
-        className={`absolute top-0.5 rounded-full bg-white shadow transition-all ${
-          checked ? "left-[14px]" : "left-0.5"
+        className={`absolute top-0.5 rounded-full shadow transition-all ${
+          checked ? "left-[14px] bg-[#09090B]" : "left-0.5 bg-zinc-400"
         }`}
         style={{ height: 10, width: 10 }}
       />
@@ -217,7 +217,7 @@ export default function InboxView({
       const res = await api.triggerAiReply(activeDialog.id);
       showToast(
         res.is_deal
-          ? "🔥 Клиент готов к сделке! Статус изменён, пуш отправлен в бота."
+          ? "Клиент готов к сделке! Статус изменён, пуш отправлен в бота."
           : "AI-ответ сгенерирован и отправлен!",
         "success"
       );
@@ -302,15 +302,15 @@ export default function InboxView({
                       triggerHaptic("light");
                       setActiveDialog(d);
                     }}
-                    className={`w-full text-left p-3 transition flex items-start gap-2.5 hover:bg-[#242731]/50 ${
-                      isActive ? "bg-[#242731] border-l-2 border-[#8B5CF6]" : ""
+                    className={`w-full text-left p-3 transition flex items-start gap-2.5 hover:bg-[#181A1F] ${
+                      isActive ? "bg-[#181A1F] border-l-2 border-white" : ""
                     }`}
                   >
                     {/* Avatar */}
-                    <div className="relative h-9 w-9 shrink-0 rounded-full bg-[#242731] border border-white/[0.08] flex items-center justify-center text-[#C4B5FD] font-semibold text-xs">
+                    <div className="relative h-9 w-9 shrink-0 rounded-full bg-[#1C1F26] border border-[#2A2D36] flex items-center justify-center text-zinc-200 font-semibold text-xs">
                       {d.peer_name ? d.peer_name.slice(0, 2).toUpperCase() : "TG"}
                       {d.unread_count > 0 && (
-                        <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-[#8B5CF6] text-[9px] font-mono font-bold text-white tabular-nums tracking-tight">
+                        <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-[#F4F4F5] text-[10px] font-mono font-bold text-[#09090B] tabular-nums tracking-tight">
                           {d.unread_count}
                         </span>
                       )}
@@ -319,10 +319,10 @@ export default function InboxView({
                     {/* Content */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1">
-                        <p className="text-xs font-semibold text-[#F3F4F6] truncate">
+                        <p className="text-xs font-semibold text-zinc-100 truncate">
                           {d.peer_name || d.peer_username || `ID ${d.peer_id}`}
                         </p>
-                        <span className="text-[10px] text-[#6B7280] font-mono tabular-nums tracking-tight shrink-0">
+                        <span className="text-[11px] text-zinc-500 font-mono tabular-nums tracking-tight shrink-0">
                           {d.last_message_at
                             ? new Date(d.last_message_at).toLocaleTimeString([], {
                                 hour: "2-digit",
@@ -332,18 +332,18 @@ export default function InboxView({
                         </span>
                       </div>
 
-                      <p className="mt-0.5 text-xs text-[#9CA3AF] line-clamp-1">
+                      <p className="mt-0.5 text-xs text-zinc-400 line-clamp-1">
                         {d.last_message_preview || "Нет сообщений"}
                       </p>
 
                       <div className="mt-1.5 flex items-center justify-between">
                         <span
-                          className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium border ${statusMeta.bg} ${statusMeta.text} ${statusMeta.border}`}
+                          className={`rounded-md px-2 py-0.5 text-[11px] font-medium border ${statusMeta.bg} ${statusMeta.text} ${statusMeta.border}`}
                         >
                           {statusMeta.label}
                         </span>
                         {d.account_id && (
-                          <span className="text-[10px] text-[#6B7280] font-mono tabular-nums">
+                          <span className="text-[11px] text-zinc-500 font-mono tabular-nums">
                             TG
                           </span>
                         )}
@@ -381,12 +381,12 @@ export default function InboxView({
                         {activeDialog.peer_name || activeDialog.peer_username || activeDialog.peer_id}
                       </h2>
                       {activeDialog.peer_username && (
-                        <span className="text-xs text-[#8B5CF6] font-medium hidden sm:inline">
+                        <span className="text-xs text-zinc-400 font-medium hidden sm:inline">
                           @{activeDialog.peer_username}
                         </span>
                       )}
                     </div>
-                    <p className="text-[10px] text-[#6B7280] truncate font-mono tabular-nums">
+                    <p className="text-[11px] text-zinc-500 truncate font-mono tabular-nums">
                       {activeDialog.account_phone ? `От лица: ${activeDialog.account_phone}` : "Telegram пул"} · {activeDialog.status}
                     </p>
                   </div>
@@ -395,7 +395,7 @@ export default function InboxView({
                 {/* Status Switcher & AI Button & AI Auto-Reply Switch */}
                 <div className="flex items-center gap-2">
                   {/* AI Auto-Reply Toggle Switch */}
-                  <label className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#242731] px-2 py-1 cursor-pointer">
+                  <label className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#181A1F] px-2 py-1 cursor-pointer">
                     <Switch
                       checked={activeDialog.ai_auto_reply_enabled ?? true}
                       onChange={handleToggleAiAutoReply}
@@ -428,12 +428,12 @@ export default function InboxView({
                   <select
                     value={activeDialog.status}
                     onChange={(e) => handleStatusChange(e.target.value as DialogStatus)}
-                    className="h-7.5 rounded-lg border border-white/[0.08] bg-[#242731] px-2 text-xs font-medium text-[#F3F4F6] outline-none"
+                    className="h-7.5 rounded-lg border border-white/[0.08] bg-[#181A1F] px-2 text-xs font-medium text-[#F3F4F6] outline-none"
                   >
                     <option value="new">Новый</option>
                     <option value="ai_handling">AI-дожим</option>
                     <option value="manual">Вручную</option>
-                    <option value="deal">Сделка 🔥</option>
+                    <option value="deal">Сделка</option>
                   </select>
                 </div>
               </div>
@@ -469,20 +469,20 @@ export default function InboxView({
                         <div
                           className={`max-w-[85%] rounded-xl px-3.5 py-2 text-xs leading-relaxed ${
                             isOut
-                              ? "bg-[rgba(139,92,246,0.16)] border border-[#8B5CF6]/30 text-[#F3F4F6] rounded-br-none"
-                              : "bg-[#242731] border border-white/[0.06] text-[#F3F4F6] rounded-bl-none"
+                              ? "bg-[#23262F] border border-[#343846] text-zinc-100 rounded-br-none"
+                              : "bg-[#15171C] border border-[#24262D] text-zinc-100 rounded-bl-none"
                           }`}
                         >
                           {m.text}
 
                           <div
-                            className={`mt-1 flex items-center gap-1.5 text-[9px] font-mono tabular-nums ${
-                              isOut ? "text-[#C4B5FD] justify-end" : "text-[#6B7280]"
+                            className={`mt-1 flex items-center gap-1.5 text-[11px] font-mono tabular-nums ${
+                              isOut ? "text-zinc-400 justify-end" : "text-zinc-500"
                             }`}
                           >
                             {m.is_ai_generated && (
-                              <span className="inline-flex items-center gap-0.5 rounded bg-[rgba(139,92,246,0.25)] px-1 py-0.2 font-sans font-semibold text-[8px] text-[#C4B5FD]">
-                                <Sparkles size={8} /> AI
+                              <span className="inline-flex items-center gap-0.5 rounded bg-white/10 px-1.5 py-0.5 font-sans font-semibold text-[11px] text-zinc-200">
+                                <Sparkles size={10} /> AI
                               </span>
                             )}
                             <span>
@@ -501,11 +501,11 @@ export default function InboxView({
               </div>
 
               {/* Chat Input Footer */}
-              <div className="p-3 border-t border-white/[0.07] bg-[#1A1C23] flex flex-col gap-1.5">
-                <div className="flex items-center justify-between text-[10px] text-[#6B7280]">
+              <div className="p-3 border-t border-[#24262D] bg-[#111215] flex flex-col gap-1.5">
+                <div className="flex items-center justify-between text-[11px] text-zinc-500">
                   <span>
                     Отправка от лица:{" "}
-                    <span className="font-mono text-[#C4B5FD] font-semibold">
+                    <span className="font-mono text-zinc-200 font-semibold">
                       {activeDialog.account_phone || "Telegram аккаунт"}
                     </span>
                   </span>
@@ -544,8 +544,8 @@ export default function InboxView({
               </div>
             </>
           ) : (
-            <div className="flex h-full flex-col items-center justify-center p-8 text-center text-[#6B7280] space-y-2.5">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#242731] text-[#8B5CF6] border border-white/[0.08]">
+            <div className="flex h-full flex-col items-center justify-center p-8 text-center text-zinc-500 space-y-2.5">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#181A1F] text-zinc-300 border border-[#24262D]">
                 <MessageSquare size={22} />
               </div>
               <h3 className="text-sm font-semibold text-[#F3F4F6]">Выберите диалог</h3>

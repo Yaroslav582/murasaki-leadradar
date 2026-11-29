@@ -247,10 +247,10 @@ export default function ParseModal({
 
   return (
     <Modal open={open} onClose={onClose} className="max-w-2xl">
-      <div className="max-h-[90vh] overflow-y-auto rounded-3xl border border-white/10 bg-[#0a0c15] shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-white/[0.07] bg-[#0a0c15]/95 px-6 py-5 backdrop-blur">
+      <div className="max-h-[90vh] overflow-y-auto rounded-3xl border border-white/10 bg-[#09090B] shadow-2xl">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-white/[0.07] bg-[#09090B]/95 px-6 py-5 backdrop-blur">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand-500/30 bg-brand-500/15 text-brand-300">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-zinc-200">
               <Radar size={19} />
             </div>
             <div>
@@ -270,7 +270,7 @@ export default function ParseModal({
               <p className="label flex items-center gap-1.5 text-zinc-200">
                 <Link2 size={13} /> Точечный парсинг по прямой ссылке
               </p>
-              <span className="text-[10px] text-zinc-400">Яндекс Карты / 2ГИС</span>
+              <span className="text-[11px] text-zinc-400">Яндекс Карты / 2ГИС</span>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
@@ -309,23 +309,23 @@ export default function ParseModal({
                   <button
                     key={option.value}
                     onClick={() => setSource(option.value)}
-                    className={`flex items-start gap-3 rounded-2xl border p-3.5 text-left transition ${
+                    className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition ${
                       active
-                        ? "border-brand-500/50 bg-brand-500/[0.1]"
-                        : "border-white/10 bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.04]"
+                        ? "border-zinc-400 bg-[#181A1F]"
+                        : "border-[#24262D] bg-[#111215] hover:border-[#343742] hover:bg-[#15171C]"
                     }`}
                   >
                     <div
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
-                        active ? "border-brand-500/40 bg-brand-500/15 text-brand-300" : "border-white/10 bg-white/[0.03] text-slate-400"
+                        active ? "border-zinc-500 bg-zinc-800 text-white" : "border-[#24262D] bg-[#16181D] text-zinc-400"
                       }`}
                     >
                       {option.icon}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="text-sm font-bold text-white">{option.title}</p>
-                        <span className={`rounded border px-1.5 py-0.5 text-[9px] font-bold uppercase ${option.badgeClass}`}>
+                        <p className="text-sm font-semibold text-white">{option.title}</p>
+                        <span className={`rounded border px-2 py-0.5 text-[11px] font-medium uppercase ${option.badgeClass}`}>
                           {option.badge}
                         </span>
                       </div>
@@ -398,12 +398,12 @@ export default function ParseModal({
                         }}
                         className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
                           isSelected
-                            ? "bg-brand-500/20 text-brand-300 font-semibold"
-                            : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                            ? "bg-white/[0.08] text-white font-semibold"
+                            : "text-zinc-300 hover:bg-white/[0.05] hover:text-white"
                         }`}
                       >
                         <span>{cityName}</span>
-                        {isSelected && <Check size={13} className="text-brand-400" />}
+                        {isSelected && <Check size={13} className="text-white" />}
                       </button>
                     );
                   })}
@@ -412,7 +412,7 @@ export default function ParseModal({
 
               {/* Быстрые чипсы популярных городов */}
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="text-[10px] text-slate-500 font-medium">Быстрый выбор:</span>
+                <span className="text-[11px] text-zinc-500 font-medium">Быстрый выбор:</span>
                 {POPULAR_QUICK_CITIES.map((cName) => {
                   const isSel = city.trim().toLowerCase() === cName.toLowerCase();
                   return (
@@ -423,10 +423,10 @@ export default function ParseModal({
                         setCity(cName);
                         setCityDropdownOpen(false);
                       }}
-                      className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold transition ${
+                      className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition ${
                         isSel
-                          ? "border-brand-500/60 bg-brand-500/20 text-brand-300"
-                          : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20 hover:text-white"
+                          ? "border-white/30 bg-[#F4F4F5] text-[#09090B]"
+                          : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-white"
                       }`}
                     >
                       {cName}
@@ -462,8 +462,8 @@ export default function ParseModal({
                     onClick={() => toggleCategory(value)}
                     className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                       active
-                        ? CATEGORY_STYLES[value] ?? "border-brand-500/50 bg-brand-500/15 text-brand-300"
-                        : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20"
+                        ? CATEGORY_STYLES[value] ?? "border-white/30 bg-white/[0.08] text-white"
+                        : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20"
                     }`}
                   >
                     {value}
@@ -471,7 +471,7 @@ export default function ParseModal({
                 );
               })}
             </div>
-            <p className="text-[11px] text-slate-600">Ничего не выбрано — соберём по всем категориям.</p>
+            <p className="text-[11px] text-zinc-500">Ничего не выбрано — соберём по всем категориям.</p>
           </section>
 
           <section className="space-y-4">
@@ -488,43 +488,43 @@ export default function ParseModal({
               step={5}
               value={limit}
               onChange={(event) => setLimit(Number(event.target.value))}
-              className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/10 accent-brand-500"
+              className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/10 accent-zinc-200"
             />
-            <div className="flex justify-between text-[10px] text-slate-600">
+            <div className="flex justify-between text-[11px] text-zinc-500">
               <span>5</span>
               <span>500</span>
             </div>
           </section>
 
           {/* Блок «Предрасчёт стоимости» */}
-          <section className="rounded-2xl border border-[rgba(139,92,246,0.3)] bg-[rgba(139,92,246,0.06)] p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-[#C4B5FD]">
-                <Coins size={14} className="text-[#8B5CF6]" />
+          <section className="rounded-xl border border-[#24262D] bg-[#14161B] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-zinc-200">
+                <Coins size={14} className="text-zinc-400" />
                 Предрасчёт стоимости сбора
               </span>
-              <span className="inline-flex items-center gap-1 rounded-md border border-[rgba(139,92,246,0.3)] bg-[rgba(139,92,246,0.2)] px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">
+              <span className="inline-flex items-center gap-1 rounded-md border border-[#2C2F37] bg-[#181A1F] px-2.5 py-1 text-xs font-semibold text-white">
                 {totalCreditsCost === 0 ? "0 кредитов (Бесплатно)" : `${totalCreditsCost} кредитов`}
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-              <div className="rounded-xl border border-white/[0.06] bg-black/20 p-2.5">
-                <span className="block text-[10px] text-slate-500">Город</span>
+              <div className="rounded-lg border border-[#24262D] bg-[#0D0E11] p-2.5">
+                <span className="block text-[11px] text-zinc-500">Город</span>
                 <span className="font-semibold text-white truncate block">{city || "Не выбран"}</span>
               </div>
-              <div className="rounded-xl border border-white/[0.06] bg-black/20 p-2.5">
-                <span className="block text-[10px] text-slate-500">Ниши</span>
+              <div className="rounded-lg border border-[#24262D] bg-[#0D0E11] p-2.5">
+                <span className="block text-[11px] text-zinc-500">Ниши</span>
                 <span className="font-semibold text-white truncate block">
                   {categories.length > 0 ? `${categories.length} выбрано` : "Все ниши"}
                 </span>
               </div>
-              <div className="rounded-xl border border-white/[0.06] bg-black/20 p-2.5">
-                <span className="block text-[10px] text-slate-500">Лимит сбора</span>
+              <div className="rounded-lg border border-[#24262D] bg-[#0D0E11] p-2.5">
+                <span className="block text-[11px] text-zinc-500">Лимит сбора</span>
                 <span className="font-semibold text-white">{limit} лидов</span>
               </div>
-              <div className="rounded-xl border border-white/[0.06] bg-black/20 p-2.5">
-                <span className="block text-[10px] text-slate-500">Обогащение</span>
+              <div className="rounded-lg border border-[#24262D] bg-[#0D0E11] p-2.5">
+                <span className="block text-[11px] text-zinc-500">Обогащение</span>
                 <span className="font-semibold text-white">{enrich ? "+1 кр (вкл)" : "0 кр"}</span>
               </div>
             </div>
@@ -542,11 +542,11 @@ export default function ParseModal({
                 type="checkbox"
                 checked={onlyNoWebsite}
                 onChange={(event) => setOnlyNoWebsite(event.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-white/20 bg-white/10 accent-brand-500"
+                className="mt-0.5 h-4 w-4 rounded border-white/20 bg-white/10 accent-zinc-200"
               />
               <span>
                 <span className="block text-sm font-semibold text-white">Только без сайта</span>
-                <span className="block text-[11px] text-slate-500">Главная целевая аудитория для продажи сайтов</span>
+                <span className="block text-[11px] text-zinc-500">Главная целевая аудитория для продажи сайтов</span>
               </span>
             </label>
             <label className="flex cursor-pointer items-start gap-3">
@@ -554,11 +554,11 @@ export default function ParseModal({
                 type="checkbox"
                 checked={enrich}
                 onChange={(event) => setEnrich(event.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-white/20 bg-white/10 accent-brand-500"
+                className="mt-0.5 h-4 w-4 rounded border-white/20 bg-white/10 accent-zinc-200"
               />
               <span>
                 <span className="block text-sm font-semibold text-white">Обогатить контакты</span>
-                <span className="block text-[11px] text-slate-500">
+                <span className="block text-[11px] text-zinc-500">
                   Просканируем сайты: Instagram, Telegram, WhatsApp, email
                 </span>
               </span>
@@ -572,9 +572,9 @@ export default function ParseModal({
           ) : null}
         </div>
 
-        <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-white/[0.07] bg-[#0a0c15]/95 px-6 py-4 backdrop-blur">
-          <p className="hidden items-center gap-1.5 text-[11px] text-slate-500 sm:flex">
-            <Sparkles size={12} className="text-brand-300" />
+        <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-white/[0.07] bg-[#09090B]/95 px-6 py-4 backdrop-blur">
+          <p className="hidden items-center gap-1.5 text-[11px] text-zinc-500 sm:flex">
+            <Sparkles size={12} className="text-zinc-300" />
             Задача выполняется в фоне — интерфейс не зависнет
           </p>
           <div className="flex w-full gap-2 sm:w-auto">

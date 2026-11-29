@@ -236,27 +236,27 @@ export default function DemoModal({
       <div className="max-h-[94vh] overflow-hidden rounded-2xl border border-white/[0.04] bg-[#1A1C23] shadow-[0_10px_40px_rgba(0,0,0,0.6)]">
         {/* Шапка модалки */}
         <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.07] px-5 py-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-brand-500/30 bg-brand-500/15 text-brand-300">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#2C2F37] bg-[#181A1F] text-zinc-200">
             <Sparkles size={17} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-2 text-sm font-extrabold text-white">
+            <p className="flex items-center gap-2 text-sm font-semibold text-white">
               Генератор демо-сайта
-              <span className="rounded bg-brand-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-brand-300">
+              <span className="rounded border border-[#2C2F37] bg-[#181A1F] px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-zinc-300">
                 PRO
               </span>
             </p>
-            <p className="truncate text-[11px] text-slate-500">{lead.name} · {lead.city}</p>
+            <p className="truncate text-[11px] text-zinc-500">{lead.name} · {lead.city}</p>
           </div>
 
           {/* Переключатель режимов Телефон / Десктоп */}
-          <div className="flex items-center rounded-xl border border-white/10 bg-white/[0.04] p-0.5">
+          <div className="flex items-center rounded-lg border border-[#24262D] bg-[#111215] p-0.5">
             <button
               onClick={() => setDeviceMode("mobile")}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
                 deviceMode === "mobile"
-                  ? "bg-brand-500 text-white shadow-sm"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-[#23262F] text-white"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
               <Smartphone size={13} />
@@ -266,8 +266,8 @@ export default function DemoModal({
               onClick={() => setDeviceMode("desktop")}
               className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                 deviceMode === "desktop"
-                  ? "bg-brand-500 text-white shadow-sm"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-[#F4F4F5] text-[#09090B]"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
               <Monitor size={13} />
@@ -279,11 +279,11 @@ export default function DemoModal({
           <button
             onClick={() => setStyleModalOpen(true)}
             disabled={regenerating}
-            className="flex items-center gap-1.5 rounded-xl border border-brand-500/40 bg-brand-500/15 px-2.5 py-1.5 text-xs font-semibold text-brand-200 transition hover:bg-brand-500/25 hover:text-white"
+            className="flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-[#181A1F] px-2.5 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.06] hover:text-white"
             title="Сменить стиль дизайна (DESIGN.md)"
           >
-            <Palette size={13} className="text-brand-400" />
-            <span className="text-slate-400">Стиль:</span>
+            <Palette size={13} className="text-zinc-300" />
+            <span className="text-zinc-400">Стиль:</span>
             <span className="font-bold text-white">
               {BUILTIN_STYLES.find((s) => s.id === activeStyleId)?.name_ru || "Швейцарский"}
             </span>
@@ -308,11 +308,7 @@ export default function DemoModal({
         {/* Основное тело: Превью + Панель управления */}
         <div className="grid max-h-[calc(94vh-73px)] overflow-y-auto lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
           {/* Левая колонка: Превью с переключением Телефон / Десктоп */}
-          <div className="relative flex flex-col items-center justify-center border-b border-white/[0.04] bg-[#111216] px-5 py-6 lg:border-b-0 lg:border-r">
-            <div className="pointer-events-none absolute inset-0 opacity-40">
-              <div className="absolute left-1/2 top-10 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-500/15 blur-3xl" />
-            </div>
-
+          <div className="relative flex flex-col items-center justify-center border-b border-white/[0.04] bg-[#0B0C0F] px-5 py-6 lg:border-b-0 lg:border-r">
             {/* Контейнер превью */}
             <div className="relative w-full flex items-center justify-center">
               {deviceMode === "mobile" ? (
@@ -339,7 +335,7 @@ export default function DemoModal({
                       <div className="h-2.5 w-2.5 rounded-full bg-amber-500/80" />
                       <div className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
                     </div>
-                    <div className="mx-auto flex h-6 w-3/4 items-center justify-center rounded-md bg-white/[0.05] px-2 text-[10px] text-slate-400 font-mono truncate">
+                    <div className="mx-auto flex h-6 w-3/4 items-center justify-center rounded-md bg-white/[0.05] px-2 text-[11px] text-zinc-400 font-mono truncate">
                       https://{lead.name.toLowerCase().replace(/[^a-z0-9]/g, "") || "company"}.leadradar.site
                     </div>
                     <button onClick={() => setReloadKey((k) => k + 1)} className="text-slate-400 hover:text-white" title="Обновить">
@@ -359,7 +355,7 @@ export default function DemoModal({
 
             {/* Публичная ссылка и действия под превью */}
             <div className="relative mt-4 flex w-full max-w-[360px] items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2">
-              <Globe2 size={13} className="shrink-0 text-brand-300" />
+              <Globe2 size={13} className="shrink-0 text-zinc-300" />
               <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-slate-300">
                 {displayPublicUrl}
               </span>
@@ -386,10 +382,10 @@ export default function DemoModal({
               <button
                 onClick={handlePublishDemo}
                 disabled={toggling}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold shadow-sm transition ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition ${
                   current.published
-                    ? "border-emerald-500/30 bg-[rgba(16,185,129,0.15)] text-[#10B981] hover:bg-[rgba(16,185,129,0.25)]"
-                    : "border-brand-500/40 bg-brand-500 text-white hover:bg-brand-600 shadow-[0_0_12px_rgba(139,92,246,0.35)]"
+                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
+                    : "border-[#F4F4F5] bg-[#F4F4F5] text-[#09090B] hover:bg-white"
                 }`}
               >
                 {toggling ? <Spinner size={12} /> : <Check size={12} />}
@@ -422,7 +418,7 @@ export default function DemoModal({
                       key={preset}
                       type="button"
                       onClick={() => setRefinePrompt(preset)}
-                      className="rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[10px] text-slate-300 transition hover:text-white"
+                      className="rounded-md border border-white/[0.08] bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-zinc-300 transition hover:text-white"
                     >
                       {preset}
                     </button>
@@ -456,8 +452,8 @@ export default function DemoModal({
                 onClick={() => setTab("message")}
                 className={`inline-flex items-center gap-1.5 rounded-t-lg border-b-2 px-3 pb-3 pt-1 text-xs font-semibold transition ${
                   tab === "message"
-                    ? "border-brand-500 text-white"
-                    : "border-transparent text-slate-500 hover:text-slate-300"
+                    ? "border-white text-white"
+                    : "border-transparent text-zinc-500 hover:text-zinc-300"
                 }`}
               >
                 <MessageSquare size={13} /> Первый контакт (Оффер)
@@ -466,8 +462,8 @@ export default function DemoModal({
                 onClick={() => setTab("custom_prompt")}
                 className={`inline-flex items-center gap-1.5 rounded-t-lg border-b-2 px-3 pb-3 pt-1 text-xs font-semibold transition ${
                   tab === "custom_prompt"
-                    ? "border-brand-500 text-white"
-                    : "border-transparent text-slate-500 hover:text-slate-300"
+                    ? "border-white text-white"
+                    : "border-transparent text-zinc-500 hover:text-zinc-300"
                 }`}
               >
                 <Wand2 size={13} className="text-amber-400" /> Свой промпт (0 кр)
@@ -476,8 +472,8 @@ export default function DemoModal({
                 onClick={() => setTab("html")}
                 className={`inline-flex items-center gap-1.5 rounded-t-lg border-b-2 px-3 pb-3 pt-1 text-xs font-semibold transition ${
                   tab === "html"
-                    ? "border-brand-500 text-white"
-                    : "border-transparent text-slate-500 hover:text-slate-300"
+                    ? "border-white text-white"
+                    : "border-transparent text-zinc-500 hover:text-zinc-300"
                 }`}
               >
                 <Code2 size={13} /> HTML
@@ -487,7 +483,7 @@ export default function DemoModal({
             {/* 1. Вкладка Сообщение первого контакта */}
             {tab === "message" && (
               <div className="flex flex-1 flex-col gap-3 p-5">
-                <div className="rounded-xl border border-brand-500/20 bg-brand-500/[0.06] px-3.5 py-2.5 text-xs leading-relaxed text-brand-200">
+                <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-xs leading-relaxed text-zinc-300">
                   Сообщение персонализировано под компанию и содержит ссылку на демо-лендинг. Отправьте клиенту в Telegram, WhatsApp или Direct.
                 </div>
                 <textarea
@@ -524,8 +520,8 @@ export default function DemoModal({
 
                 {/* Выбор стиля для промпта */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] font-semibold text-slate-400 flex items-center gap-1.5">
-                    <Palette size={12} className="text-brand-400" />
+                  <label className="text-[11px] font-semibold text-zinc-400 flex items-center gap-1.5">
+                    <Palette size={12} className="text-zinc-300" />
                     Дизайн-код стиля (20 стилей AWESOME-DESIGN-MD):
                   </label>
                   <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1 scrollbar-thin">
@@ -536,8 +532,8 @@ export default function DemoModal({
                         onClick={() => setPromptStyleId(st.id)}
                         className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                           promptStyleId === st.id
-                            ? "bg-brand-500 text-white shadow-sm ring-1 ring-brand-400"
-                            : "bg-white/[0.05] text-slate-400 hover:text-white"
+                            ? "bg-[#F4F4F5] text-[#09090B]"
+                            : "bg-white/[0.05] text-zinc-400 hover:text-white"
                         }`}
                       >
                         {st.name_ru}
@@ -549,7 +545,7 @@ export default function DemoModal({
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => handleCopy(generatePromptForLead(lead, promptStyleId))}
-                    className="inline-flex h-9 items-center gap-2 rounded-xl border border-brand-500/30 bg-[rgba(139,92,246,0.14)] px-3 text-xs font-semibold text-[#C4B5FD] transition hover:bg-[rgba(139,92,246,0.24)]"
+                    className="btn-secondary inline-flex h-9 items-center gap-2 px-3 text-xs font-semibold"
                   >
                     <Copy size={13} />
                     Скопировать промпт в стиле «{BUILTIN_STYLES.find((s) => s.id === promptStyleId)?.name_ru}»

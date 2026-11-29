@@ -78,25 +78,25 @@ export default function StoriesMasslookingView({
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Banner */}
-      <div className="rounded-2xl border border-brand-500/20 bg-gradient-to-r from-brand-950/40 via-purple-950/20 to-transparent p-5">
+      <div className="rounded-xl border border-[#24262D] bg-[#111215] p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <Eye className="text-brand-400" size={18} />
+              <Eye className="text-zinc-300" size={18} />
               Масслукинг историй (Просмотр Stories)
             </h2>
-            <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
-              Автоматический просмотр историй целевой аудитории. Ваш профиль <strong>Yarik — Design Engineer</strong> с
+            <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">
+              Автоматический просмотр историй целевой аудитории. Ваш профиль <strong className="text-zinc-200">Yarik — Design Engineer</strong> с
               аватаркой Murasaki появляется в списке зрителей у потенциальных клиентов. Они открывают ваш аккаунт,
-              видят портфолио <strong>murasaki-portfolio.vercel.app</strong> и заказывают разработку!
+              видят портфолио <strong className="text-zinc-200">murasaki-portfolio.vercel.app</strong> и заказывают разработку!
             </p>
           </div>
           {onGoToScraper && (
             <button
               onClick={onGoToScraper}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-brand-500/30 bg-brand-500/10 px-4 py-2 text-xs font-semibold text-brand-300 hover:bg-brand-500/20 transition shrink-0"
+              className="btn-secondary flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium shrink-0"
             >
-              <Users size={13} className="text-brand-400" />
+              <Users size={13} className="text-zinc-300" />
               Пополнить базу из чатов
             </button>
           )}
@@ -148,29 +148,29 @@ export default function StoriesMasslookingView({
 
         {/* Counter cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-brand-500/20 bg-brand-500/5 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-400">
+          <div className="rounded-xl border border-[#24262D] bg-[#16181D] p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               Просмотрено историй
             </p>
-            <p className="text-2xl font-bold text-white mt-1">
+            <p className="text-2xl font-bold text-white mt-1 font-mono tabular-nums">
               {status?.viewed_count ?? 0}
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-[#1b1b1b] p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="rounded-xl border border-[#24262D] bg-[#16181D] p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               Ожидают в очереди
             </p>
-            <p className="text-2xl font-bold text-amber-300 mt-1">
+            <p className="text-2xl font-bold text-amber-300 mt-1 font-mono tabular-nums">
               {status?.unviewed_count ?? 0}
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-[#1b1b1b] p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="rounded-xl border border-[#24262D] bg-[#16181D] p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               Всего аудитории
             </p>
-            <p className="text-2xl font-bold text-slate-200 mt-1">
+            <p className="text-2xl font-bold text-zinc-200 mt-1 font-mono tabular-nums">
               {status?.total_users ?? 0}
             </p>
           </div>
@@ -180,12 +180,12 @@ export default function StoriesMasslookingView({
         {status && status.total_users > 0 && (
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs font-semibold">
-              <span className="text-slate-400">Прогресс охвата базы:</span>
-              <span className="text-brand-400">{percent}%</span>
+              <span className="text-zinc-400">Прогресс охвата базы:</span>
+              <span className="text-zinc-100 font-mono tabular-nums">{percent}%</span>
             </div>
             <div className="h-2 w-full rounded-full bg-white/5 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-brand-500 to-purple-400 transition-all duration-500"
+                className="h-full rounded-full bg-zinc-200 transition-all duration-500"
                 style={{ width: `${Math.min(100, Math.max(5, percent))}%` }}
               />
             </div>
@@ -208,8 +208,8 @@ export default function StoriesMasslookingView({
 
       {/* Guide Card */}
       <div className="rounded-2xl border border-white/10 bg-[#161616] p-5 space-y-3">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-          <Info size={14} className="text-brand-400" />
+        <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+          <Info size={14} className="text-zinc-300" />
           Схема воронки органического трафика:
         </h4>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">

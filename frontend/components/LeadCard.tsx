@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, Database, Flame, Globe2, MapPin, MessageCircle, Phone, Send, Sparkles, Star } from "lucide-react";
+import { Check, ChevronRight, Database, Flame, Layers, MapPin, MessageCircle, Phone, Send, Star } from "lucide-react";
 import type { Lead } from "@/lib/types";
 import {
   STATUS_META,
@@ -58,71 +58,73 @@ export default function LeadCard({
       }}
       role="button"
       tabIndex={0}
-      className="group card-interactive relative flex cursor-pointer flex-col p-4 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#52525B]"
+      className="group card-interactive relative flex min-w-0 cursor-pointer flex-col p-4 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#52525B]"
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center rounded-md bg-[#242731]/50 border border-white/[0.06] px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold text-[#9CA3AF]">
-            {lead.category}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <span className="inline-flex max-w-[170px] items-center rounded-md border border-[#272A33] bg-[#181A1F] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
+            <span className="truncate">{lead.category}</span>
           </span>
           <span
-            className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${scoreBadge.border} ${scoreBadge.bg} ${scoreBadge.text}`}
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#272A33] bg-[#181A1F] px-2 py-0.5 text-[11px] font-semibold text-zinc-200"
             title={`Lead Score: ${score.toFixed(1)} / 5.0 (${scoreBadge.label})`}
           >
-            <Flame size={10} className="fill-current text-amber-400" />
+            <Flame size={11} className="shrink-0 text-amber-400" />
             <span className="font-mono tabular-nums tracking-tight">{score.toFixed(1)}</span>
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
           {lead.demo_id ? (
-            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-[rgba(16,185,129,0.12)] px-1.5 py-0.5 text-[10px] font-medium text-[#10B981]">
-              <Sparkles size={10} /> демо
+            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+              <Layers size={11} /> демо
             </span>
           ) : null}
-          <span className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium ${status.badge}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
+          <span className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[11px] font-medium ${status.badge}`}>
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${status.dot}`} />
             {status.label}
           </span>
         </div>
       </div>
 
-      <h3 className="mt-2.5 line-clamp-2 text-[14px] font-semibold leading-snug text-[#F4F4F5] transition group-hover:text-white">
+      <h3 className="mt-2.5 line-clamp-2 text-[14px] font-semibold leading-snug text-zinc-100 transition group-hover:text-white">
         {lead.name}
       </h3>
 
-      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[#9CA3AF]">
-        <span className="inline-flex items-center gap-1 rounded-md bg-[#242731] border border-white/[0.06] px-2 py-0.5 text-[11px]">
-          <MapPin size={11} className="text-[#6B7280]" />
-          {lead.city}
-        </span>
-        <span className="inline-flex items-center gap-1 rounded-md bg-[#242731] border border-white/[0.06] px-2 py-0.5 text-[11px]">
-          <Star size={11} className="fill-amber-400 text-amber-400" />
-          <span className="font-mono tabular-nums tracking-tight font-semibold text-[#F3F4F6]">
+      <div className="mt-2 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-zinc-400">
+        {lead.city ? (
+          <span className="inline-flex max-w-[150px] items-center gap-1 rounded-md border border-[#272A33] bg-[#16181D] px-2.5 py-0.5 text-[11px] text-zinc-300">
+            <MapPin size={11} className="shrink-0 text-zinc-500" />
+            <span className="truncate">{lead.city}</span>
+          </span>
+        ) : null}
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#272A33] bg-[#16181D] px-2.5 py-0.5 text-[11px]">
+          <Star size={11} className="shrink-0 fill-amber-400 text-amber-400" />
+          <span className="font-mono font-semibold tracking-tight text-zinc-100 tabular-nums">
             {lead.rating ? lead.rating.toFixed(1) : "—"}
           </span>
-          <span className="font-mono tabular-nums tracking-tight text-[#6B7280]">({lead.reviews_count})</span>
+          <span className="font-mono tracking-tight text-zinc-500 tabular-nums">({lead.reviews_count})</span>
         </span>
         <span
-          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold ${siteMeta.badge}`}
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[11px] font-medium ${siteMeta.badge}`}
           title={siteMeta.description}
         >
-          <span className={`h-1.5 w-1.5 rounded-full ${siteMeta.dot}`} />
+          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${siteMeta.dot}`} />
           {siteMeta.label}
         </span>
       </div>
 
-      <p className="mt-2 line-clamp-1 text-xs text-[#64748B]">{lead.address || "Адрес не указан"}</p>
+      <p className="mt-2 line-clamp-1 text-xs text-zinc-500">{lead.address || "Адрес не указан"}</p>
 
       {auditIssue && (
-        <p className="mt-1.5 line-clamp-1 rounded-md border border-amber-500/20 bg-amber-500/[0.07] px-2 py-1 text-[11px] font-medium text-amber-300/90">
+        <p className="mt-1.5 line-clamp-1 rounded-md border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-300">
           {auditIssue}
         </p>
       )}
 
       {/* Быстрые контакты и мессенджеры */}
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/[0.04] pt-2.5">
-        <div className="flex items-center gap-1">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.05] pt-2.5">
+        <div className="flex min-w-0 items-center gap-1">
           {digits ? (
             <a
               href={`tel:${digits}`}
@@ -130,21 +132,21 @@ export default function LeadCard({
                 event.stopPropagation();
                 triggerHaptic("light");
               }}
-              className="inline-flex h-8 py-1.5 items-center gap-1 rounded-lg border border-white/[0.06] bg-[#242731] px-2 text-[11px] font-medium text-[#9CA3AF] transition hover:border-[#10B981]/40 hover:text-[#10B981]"
+              className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-lg border border-[#272A33] bg-[#181A1F] px-2.5 text-[11px] font-medium text-zinc-300 transition hover:border-[#3A3E4A] hover:text-white"
               title="Позвонить"
             >
-              <Phone size={11} className="text-[#10B981]" />
-              <span className="font-mono tabular-nums tracking-tight">{lead.phone}</span>
+              <Phone size={12} className="shrink-0 text-zinc-400" />
+              <span className="truncate font-mono tabular-nums tracking-tight">{lead.phone}</span>
             </a>
           ) : (
-            <span className="inline-flex items-center gap-1 text-[11px] text-[#6B7280]">
-              <Phone size={11} /> Нет тел.
+            <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
+              <Phone size={12} /> Нет тел.
             </span>
           )}
         </div>
 
         {/* Кнопки прямого перехода в мессенджеры */}
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1.5">
           {waUrl && (
             <a
               href={waUrl}
@@ -154,10 +156,10 @@ export default function LeadCard({
                 event.stopPropagation();
                 triggerHaptic("light");
               }}
-              className="inline-flex h-8 py-1.5 items-center gap-1 rounded-lg border border-emerald-500/25 bg-[rgba(16,185,129,0.1)] px-2 text-[11px] font-medium text-[#10B981] transition hover:bg-[rgba(16,185,129,0.2)]"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#272A33] bg-[#181A1F] px-2.5 text-[11px] font-medium text-emerald-300 transition hover:border-emerald-500/35 hover:bg-emerald-500/10"
               title="Написать в WhatsApp"
             >
-              <MessageCircle size={11} />
+              <MessageCircle size={12} />
               <span>WhatsApp</span>
             </a>
           )}
@@ -171,10 +173,10 @@ export default function LeadCard({
                 event.stopPropagation();
                 triggerHaptic("light");
               }}
-              className="inline-flex h-8 py-1.5 items-center gap-1 rounded-lg border border-sky-500/25 bg-sky-500/10 px-2 text-[11px] font-medium text-sky-400 transition hover:bg-sky-500/20"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#272A33] bg-[#181A1F] px-2.5 text-[11px] font-medium text-sky-300 transition hover:border-sky-500/35 hover:bg-sky-500/10"
               title="Написать в Telegram"
             >
-              <Send size={11} />
+              <Send size={12} />
               <span>TG</span>
             </a>
           )}
@@ -185,7 +187,7 @@ export default function LeadCard({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-1.5 border-t border-white/[0.04] pt-2.5">
+      <div className="mt-3 flex items-center gap-1.5 border-t border-white/[0.05] pt-2.5">
         <button
           onClick={(event) => {
             event.stopPropagation();
@@ -193,14 +195,14 @@ export default function LeadCard({
             if (lead.status === "new") onStatus(lead, "database");
             else onOpen(lead);
           }}
-          className={`inline-flex h-8 py-1.5 flex-1 items-center justify-center gap-1.5 rounded-lg border text-xs font-medium transition ${
+          className={`inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition ${
             lead.status === "new"
-              ? "border-white/[0.06] bg-[#242731] text-[#9CA3AF] hover:border-[#8B5CF6]/40 hover:bg-[#8B5CF6]/10 hover:text-[#C4B5FD]"
+              ? "border-[#272A33] bg-[#181A1F] text-zinc-300 hover:border-[#3A3E4A] hover:bg-[#20232B] hover:text-white"
               : `${status.badge} hover:brightness-110`
           }`}
         >
           {lead.status === "new" ? <Database size={12} /> : <Check size={12} />}
-          {lead.status === "new" ? "В базу" : status.label}
+          <span className="truncate">{lead.status === "new" ? "В базу" : status.label}</span>
         </button>
 
         <button
@@ -210,10 +212,10 @@ export default function LeadCard({
             onDemo(lead);
           }}
           disabled={generating}
-          className="inline-flex h-8 py-1.5 items-center justify-center gap-1.5 rounded-lg border border-[#8B5CF6]/30 bg-[#8B5CF6]/5 px-2.5 text-xs font-medium text-[#C4B5FD] transition hover:bg-[#8B5CF6]/15 hover:text-white disabled:opacity-50"
+          className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#F4F4F5] px-3 text-xs font-semibold text-[#09090B] transition hover:bg-white disabled:opacity-50"
         >
-          {generating ? <Spinner size={12} /> : <Sparkles size={12} className="text-[#8B5CF6]" />}
-          {generating ? "Генерация" : lead.demo_id ? "Демо" : "Сделать демо"}
+          {generating ? <Spinner size={12} /> : <Layers size={12} />}
+          {generating ? "Сборка..." : lead.demo_id ? "Демо" : "Сделать демо"}
         </button>
 
         <button
@@ -221,7 +223,7 @@ export default function LeadCard({
             event.stopPropagation();
             onOpen(lead);
           }}
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.06] bg-[#242731] text-[#9CA3AF] transition hover:border-white/20 hover:text-[#F3F4F6]"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#272A33] bg-[#181A1F] text-zinc-400 transition hover:border-[#3A3E4A] hover:text-white"
           title="Открыть карточку"
           aria-label="Открыть карточку"
         >

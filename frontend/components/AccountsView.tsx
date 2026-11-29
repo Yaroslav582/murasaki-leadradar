@@ -33,17 +33,17 @@ const STATUS_CONFIG: Record<
 > = {
   active: {
     label: "Активен",
-    bg: "bg-[rgba(16,185,129,0.12)]",
-    text: "text-[#10B981]",
+    bg: "bg-emerald-500/10",
+    text: "text-emerald-300",
     border: "border-emerald-500/20",
-    dot: "bg-[#10B981] shadow-[0_0_6px_rgba(16,185,129,0.5)]",
+    dot: "bg-emerald-400",
   },
   warming: {
     label: "Прогрев",
     bg: "bg-amber-500/10",
-    text: "text-[#F59E0B]",
+    text: "text-amber-300",
     border: "border-amber-500/20",
-    dot: "bg-[#F59E0B] shadow-[0_0_6px_rgba(245,158,11,0.5)]",
+    dot: "bg-amber-400",
   },
   floodwait: {
     label: "FloodWait",
@@ -89,13 +89,13 @@ function Switch({
       }}
       className={`relative h-5 w-9 shrink-0 rounded-full border transition ${
         checked
-          ? "border-brand-500/60 bg-brand-500 shadow-[0_0_8px_rgba(139,92,246,0.35)]"
-          : "border-white/10 bg-[#242731]"
+          ? "border-[#F4F4F5] bg-[#F4F4F5]"
+          : "border-[#2A2D36] bg-[#181A1F]"
       } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
     >
       <span
-        className={`absolute top-0.5 rounded-full bg-white shadow transition-all ${
-          checked ? "left-[18px]" : "left-0.5"
+        className={`absolute top-0.5 rounded-full shadow transition-all ${
+          checked ? "left-[18px] bg-[#09090B]" : "left-0.5 bg-zinc-400"
         }`}
         style={{ height: 14, width: 14 }}
       />
@@ -356,10 +356,10 @@ export default function AccountsView({
                 triggerHaptic("light");
                 setTab("accounts");
               }}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 tab === "accounts"
-                  ? "bg-brand-500 text-white shadow-[0_0_12px_rgba(139,92,246,0.3)]"
-                  : "text-[#9CA3AF] hover:text-[#F3F4F6]"
+                  ? "bg-[#23262F] text-white border border-white/15"
+                  : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
               <Users size={13} />
@@ -371,10 +371,10 @@ export default function AccountsView({
                 triggerHaptic("light");
                 setTab("proxies");
               }}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 tab === "proxies"
-                  ? "bg-brand-500 text-white shadow-[0_0_12px_rgba(139,92,246,0.3)]"
-                  : "text-[#9CA3AF] hover:text-[#F3F4F6]"
+                  ? "bg-[#23262F] text-white border border-white/15"
+                  : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
               <Wifi size={13} />
@@ -434,7 +434,7 @@ export default function AccountsView({
       ) : tab === "accounts" ? (
         accounts.length === 0 ? (
           <div className="card flex flex-col items-center justify-center p-12 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-300 border border-brand-500/20 mb-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/[0.04] text-zinc-300 border border-white/[0.08] mb-4">
               <Smartphone size={28} />
             </div>
             <h3 className="text-lg font-bold text-white">В ферме пока нет аккаунтов</h3>
@@ -464,20 +464,20 @@ export default function AccountsView({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <Smartphone size={14} className="text-brand-400 shrink-0" />
+                        <Smartphone size={14} className="text-zinc-400 shrink-0" />
                         <span className="font-mono tabular-nums tracking-tight text-xs font-semibold text-[#F3F4F6] truncate">
                           {acc.phone}
                         </span>
                       </div>
                       {acc.username && (
-                        <p className="mt-0.5 text-[11px] text-brand-300/80 truncate">
+                        <p className="mt-0.5 text-[11px] text-zinc-400 truncate">
                           @{acc.username}
                         </p>
                       )}
                     </div>
 
                     <div
-                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[11px] font-medium ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`}
                     >
                       <span className={`h-1.5 w-1.5 rounded-full ${statusCfg.dot}`} />
                       {statusCfg.label}
@@ -486,10 +486,10 @@ export default function AccountsView({
 
                   {/* Device model / proxy pills */}
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-md border border-white/[0.06] bg-[#242731] px-2 py-0.5 text-[10px] text-[#9CA3AF] truncate max-w-[140px]">
+                    <span className="rounded-md border border-[#272A33] bg-[#181A1F] px-2.5 py-0.5 text-[11px] text-zinc-300 truncate max-w-[160px]">
                       {acc.device_model || "Samsung S21"}
                     </span>
-                    <span className="rounded-md border border-white/[0.06] bg-[#242731] px-2 py-0.5 text-[10px] font-mono tabular-nums tracking-tight text-[#9CA3AF]">
+                    <span className="rounded-md border border-[#272A33] bg-[#181A1F] px-2.5 py-0.5 text-[11px] font-mono tabular-nums tracking-tight text-zinc-300 truncate max-w-full">
                       {linkedProxy
                         ? `${linkedProxy.protocol.toUpperCase()} ${linkedProxy.host}:${linkedProxy.port}`
                         : "Прямой IP"}
@@ -499,17 +499,17 @@ export default function AccountsView({
                   {/* Warmup Progress Bar */}
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="flex items-center gap-1 text-[#9CA3AF] text-[11px]">
-                        <Flame size={12} className="text-[#F59E0B]" />
+                      <span className="flex items-center gap-1 text-zinc-400 text-[11px]">
+                        <Flame size={12} className="text-amber-400" />
                         Прогрев
                       </span>
-                      <span className="font-mono tabular-nums tracking-tight text-xs font-medium text-[#F3F4F6]">
+                      <span className="font-mono tabular-nums tracking-tight text-xs font-medium text-zinc-100">
                         {acc.warmup_level}%
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-[#242731] overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-[#1E2128] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#7C3AED] to-[#A78BFA] transition-all duration-500 shadow-[0_0_8px_rgba(139,92,246,0.4)]"
+                        className="h-full rounded-full bg-zinc-200 transition-all duration-500"
                         style={{ width: `${Math.max(4, acc.warmup_level)}%` }}
                       />
                     </div>
@@ -518,7 +518,7 @@ export default function AccountsView({
                   {/* Presets and Actions counter */}
                   <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-between text-xs">
                     <div>
-                      <span className="text-[#6B7280] block text-[10px] font-medium">
+                      <span className="text-zinc-500 block text-[11px] font-medium">
                         Пресет
                       </span>
                       <select
@@ -533,7 +533,7 @@ export default function AccountsView({
                     </div>
 
                     <div className="text-right">
-                      <span className="text-[#6B7280] block text-[10px] font-medium">
+                      <span className="text-[#6B7280] block text-[11px] font-medium">
                         Действий
                       </span>
                       <span className="font-mono tabular-nums text-[11px] font-medium text-[#9CA3AF]">
@@ -564,7 +564,7 @@ export default function AccountsView({
                         {checkingId === acc.id ? (
                           <Spinner size={11} />
                         ) : (
-                          <Activity size={11} className="text-brand-300" />
+                          <Activity size={11} className="text-zinc-300" />
                         )}
                         <span>Чек</span>
                       </button>
@@ -587,7 +587,7 @@ export default function AccountsView({
         /* Proxies Tab */
         proxies.length === 0 ? (
           <div className="card flex flex-col items-center justify-center p-10 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-500/10 text-brand-300 border border-brand-500/20 mb-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/[0.04] text-zinc-300 border border-white/[0.08] mb-3">
               <Server size={22} />
             </div>
             <h3 className="text-sm font-semibold text-[#F3F4F6]">Нет добавленных прокси</h3>
@@ -615,10 +615,10 @@ export default function AccountsView({
                       <Wifi size={14} />
                     </div>
                     <div>
-                      <span className="text-[9px] uppercase font-semibold text-[#6B7280]">
+                      <span className="text-[11px] uppercase font-semibold text-zinc-500">
                         {p.protocol.toUpperCase()}
                       </span>
-                      <p className="font-mono tabular-nums text-xs font-semibold text-[#F3F4F6]">
+                      <p className="font-mono tabular-nums text-xs font-semibold text-zinc-100">
                         {p.host}:{p.port}
                       </p>
                     </div>
@@ -628,8 +628,8 @@ export default function AccountsView({
                     <span
                       className={`h-2 w-2 rounded-full ${
                         p.is_alive
-                          ? "bg-[#10B981] shadow-[0_0_6px_rgba(16,185,129,0.7)]"
-                          : "bg-[#EF4444]"
+                          ? "bg-emerald-400"
+                          : "bg-rose-400"
                       }`}
                     />
                     <span className="text-[11px] text-[#9CA3AF]">
@@ -680,7 +680,7 @@ export default function AccountsView({
           <div className="relative w-full max-w-md rounded-xl border border-white/[0.08] bg-[#1A1C23] p-5 shadow-2xl space-y-4 animate-fadeIn">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500/15 border border-brand-500/25 text-brand-300">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.05] border border-white/[0.08] text-zinc-300">
                   <Smartphone size={16} />
                 </div>
                 <div>
@@ -697,13 +697,13 @@ export default function AccountsView({
             </div>
 
             {/* Sub-tabs: Phone vs Session */}
-            <div className="flex rounded-lg border border-white/[0.06] bg-[#242731] p-1">
+            <div className="flex rounded-lg border border-white/[0.06] bg-[#14161A] p-1">
               <button
                 onClick={() => setManualTab("phone")}
                 className={`flex-1 rounded-md py-1 text-xs font-medium transition ${
                   manualTab === "phone"
-                    ? "bg-brand-500 text-white shadow"
-                    : "text-[#9CA3AF] hover:text-[#F3F4F6]"
+                    ? "bg-[#F4F4F5] text-[#09090B]"
+                    : "text-zinc-400 hover:text-white"
                 }`}
               >
                 По номеру телефона
@@ -712,8 +712,8 @@ export default function AccountsView({
                 onClick={() => setManualTab("session")}
                 className={`flex-1 rounded-md py-1 text-xs font-medium transition ${
                   manualTab === "session"
-                    ? "bg-brand-500 text-white shadow"
-                    : "text-[#9CA3AF] hover:text-[#F3F4F6]"
+                    ? "bg-[#F4F4F5] text-[#09090B]"
+                    : "text-zinc-400 hover:text-white"
                 }`}
               >
                 StringSession
@@ -871,7 +871,7 @@ export default function AccountsView({
           <div className="relative w-full max-w-md rounded-xl border border-white/[0.08] bg-[#1A1C23] p-5 shadow-2xl space-y-3.5 animate-fadeIn">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[#F3F4F6] flex items-center gap-2">
-                <Wifi size={15} className="text-brand-400" />
+                <Wifi size={15} className="text-zinc-300" />
                 Новый прокси-сервер
               </h3>
               <button

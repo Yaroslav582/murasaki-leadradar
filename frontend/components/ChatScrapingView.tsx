@@ -145,25 +145,25 @@ export default function ChatScrapingView({
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Banner */}
-      <div className="rounded-2xl border border-brand-500/20 bg-gradient-to-r from-brand-950/40 via-purple-950/20 to-transparent p-5">
+      <div className="rounded-xl border border-[#24262D] bg-[#111215] p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <Users className="text-brand-400" size={18} />
+              <Users className="text-zinc-300" size={18} />
               Парсер участников групп и чатов
             </h2>
-            <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
+            <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">
               Вытягивайте платёжеспособную аудиторию из тематических чатов бизнеса, e-commerce, стартапов и фриланса.
-              Отсеивайте ботов, собирайте людей с <strong>Telegram Premium</strong> и активных пользователей для
+              Отсеивайте ботов, собирайте людей с <strong className="text-zinc-200">Telegram Premium</strong> и активных пользователей для
               масслукинга историй и тёплого аутрича!
             </p>
           </div>
           {onGoToStories && (
             <button
               onClick={onGoToStories}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-brand-500/30 bg-brand-500/10 px-4 py-2 text-xs font-semibold text-brand-300 hover:bg-brand-500/20 transition shrink-0"
+              className="btn-secondary flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium shrink-0"
             >
-              <Sparkles size={13} className="text-amber-400" />
+              <Sparkles size={13} className="text-zinc-300" />
               Перейти к просмотру Stories
             </button>
           )}
@@ -173,13 +173,13 @@ export default function ChatScrapingView({
       {/* Parsing Form */}
       <div className="rounded-2xl border border-white/10 bg-[#141414] p-5 space-y-4">
         <h3 className="text-sm font-bold text-white flex items-center gap-2 border-b border-white/10 pb-3">
-          <Zap className="text-brand-400" size={15} />
+          <Zap className="text-zinc-300" size={15} />
           Параметры сбора участников
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-400">
+            <label className="text-xs font-medium text-zinc-400">
               Юзернейм или ссылка на открытый чат:
             </label>
             <input
@@ -187,14 +187,14 @@ export default function ChatScrapingView({
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="@startup_chat или t.me/business_chat"
-              className="w-full rounded-xl border border-white/10 bg-[#0d0d0d] px-3.5 py-2.5 text-xs text-white outline-none focus:border-brand-500 transition"
+              className="input text-xs"
             />
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-400">
+            <div className="flex items-center justify-between text-xs font-medium text-zinc-400">
               <span>Лимит участников:</span>
-              <span className="font-bold text-brand-400">{limit} чел.</span>
+              <span className="font-bold text-white">{limit} чел.</span>
             </div>
             <input
               type="range"
@@ -203,9 +203,9 @@ export default function ChatScrapingView({
               step={20}
               value={limit}
               onChange={(e) => setLimit(Number(e.target.value))}
-              className="w-full accent-brand-500"
+              className="w-full accent-zinc-200"
             />
-            <div className="flex justify-between text-[10px] text-slate-500">
+            <div className="flex justify-between text-[11px] text-zinc-500">
               <span>20</span>
               <span>250</span>
               <span>500</span>
@@ -216,22 +216,22 @@ export default function ChatScrapingView({
         {/* Filters */}
         <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-white/5">
           <div className="flex flex-wrap gap-4">
-            <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={onlyActive}
                 onChange={(e) => setOnlyActive(e.target.checked)}
-                className="rounded accent-brand-500"
+                className="rounded accent-zinc-200"
               />
               <span>Только активные (были в сети недавно)</span>
             </label>
 
-            <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={onlyPremium}
                 onChange={(e) => setOnlyPremium(e.target.checked)}
-                className="rounded accent-brand-500"
+                className="rounded accent-zinc-200"
               />
               <span className="flex items-center gap-1">
                 Только с <Star size={11} className="text-amber-400 fill-amber-400" /> Telegram Premium
@@ -242,7 +242,7 @@ export default function ChatScrapingView({
           <button
             onClick={handleStartParse}
             disabled={parsing || !chatInput.trim()}
-            className="flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-500/25 hover:bg-brand-600 transition disabled:opacity-50"
+            className="btn-primary px-5 py-2.5 text-xs disabled:opacity-50"
           >
             {parsing ? <RefreshCw className="animate-spin" size={14} /> : <Zap size={14} />}
             {parsing ? "Сбор участников..." : "Запустить сбор"}
@@ -278,7 +278,7 @@ export default function ChatScrapingView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Поиск по юзернейму, имени или чату..."
-              className="w-full rounded-xl border border-white/10 bg-[#0d0d0d] pl-9 pr-3.5 py-1.5 text-xs text-white outline-none focus:border-brand-500"
+              className="w-full rounded-xl border border-white/10 bg-[#0d0d0d] pl-9 pr-3.5 py-1.5 text-xs text-white outline-none focus:border-white/30"
             />
           </div>
 
@@ -287,7 +287,7 @@ export default function ChatScrapingView({
               <>
                 <button
                   onClick={handleExportCSV}
-                  className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#1b1b1b] px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition"
+                  className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#1b1b1b] px-3 py-1.5 text-xs font-medium text-zinc-300 hover:text-white transition"
                 >
                   <Download size={13} />
                   Экспорт CSV
@@ -305,14 +305,14 @@ export default function ChatScrapingView({
         </div>
 
         {users.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-white/10 p-10 text-center text-xs text-slate-400">
+          <div className="rounded-xl border border-dashed border-white/10 p-10 text-center text-xs text-zinc-400">
             База пуста. Введите ссылку на чат выше и запустите сбор участников!
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-white/10 text-[11px] text-slate-400">
+                <tr className="border-b border-white/10 text-[11px] text-zinc-400">
                   <th className="pb-2.5 font-medium">Пользователь</th>
                   <th className="pb-2.5 font-medium">Юзернейм</th>
                   <th className="pb-2.5 font-medium">Статус</th>
@@ -326,7 +326,7 @@ export default function ChatScrapingView({
                   <tr key={u.id} className="hover:bg-white/[0.02] transition">
                     <td className="py-2.5">
                       <div className="flex items-center gap-2">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-500/10 text-brand-400 font-bold text-[11px]">
+                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-200 font-bold text-[11px]">
                           {(u.first_name || u.username || "U")[0].toUpperCase()}
                         </div>
                         <div>
@@ -338,7 +338,7 @@ export default function ChatScrapingView({
                               </span>
                             )}
                           </p>
-                          <p className="text-[10px] text-slate-500 font-mono">ID: {u.telegram_id}</p>
+                          <p className="text-[11px] text-zinc-500 font-mono">ID: {u.telegram_id}</p>
                         </div>
                       </div>
                     </td>
@@ -349,18 +349,18 @@ export default function ChatScrapingView({
                           href={`https://t.me/${u.username}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-mono text-brand-400 hover:underline"
+                          className="font-mono text-zinc-200 hover:text-white underline decoration-white/25"
                         >
                           @{u.username}
                         </a>
                       ) : (
-                        <span className="text-slate-500 italic">Скрыт</span>
+                        <span className="text-zinc-500 italic">Скрыт</span>
                       )}
                     </td>
 
                     <td className="py-2.5">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ${
                           u.last_seen_status === "online"
                             ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                             : u.last_seen_status === "recently"

@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased selection:bg-violet-500/35 selection:text-white">{children}</body>
+      <body className="bg-[#09090B] text-[#F4F4F5] antialiased selection:bg-white/15 selection:text-white">{children}</body>
     </html>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Coins, Database, MessageSquare, Plus, Radar, Radio, RefreshCw, Settings, Sparkles, Users } from "lucide-react";
+import { Coins, Cpu, Database, MessageSquare, Plus, Radar, Radio, RefreshCw, Users } from "lucide-react";
 import { api } from "@/lib/api";
 import { triggerHaptic } from "@/lib/telegram";
 import LLMSelectorModal from "./LLMSelectorModal";
@@ -126,11 +126,11 @@ export default function Topbar({
                 triggerHaptic("light");
                 if (onOpenBilling) onOpenBilling();
               }}
-              className="group flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-[#242731] px-2.5 py-1 text-xs font-medium text-[#F3F4F6] transition hover:border-brand-500/40 hover:bg-[#2C303D]"
+              className="group flex items-center gap-1.5 rounded-lg border border-[#24262D] bg-[#15171C] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#343742] hover:bg-[#1C1F26]"
               title="Баланс кредитов и пополнение"
             >
-              <Coins size={13} className="text-[#F59E0B] group-hover:scale-105 transition-transform" />
-              <span className="font-mono tabular-nums tracking-tight text-xs font-medium text-[#F59E0B]">{credits} cr</span>
+              <Coins size={13} className="text-zinc-400 group-hover:text-zinc-200" />
+              <span className="font-mono tabular-nums tracking-tight text-xs font-medium text-zinc-200">{credits} cr</span>
             </button>
 
             {/* Кнопка настроек LLM */}
@@ -142,7 +142,7 @@ export default function Topbar({
               className="icon-btn hidden sm:inline-flex"
               title="Выбор AI-модели"
             >
-              <Sparkles size={13} className="text-brand-300" />
+              <Cpu size={14} className="text-zinc-300" />
             </button>
 
             {/* Десктопные кнопки */}
