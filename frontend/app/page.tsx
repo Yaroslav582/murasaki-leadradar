@@ -427,22 +427,22 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen">
-      <div className="flex">
-        <div className="sticky top-0 z-30 hidden h-screen lg:block">{sidebar}</div>
+    <div className="min-h-screen w-full">
+      <div className="flex h-[var(--app-height,100dvh)] w-full flex-col overflow-hidden md:h-auto md:min-h-screen md:flex-row md:overflow-x-clip">
+      <div className="sticky top-0 z-30 hidden h-screen shrink-0 lg:block">{sidebar}</div>
 
-        <div className="min-w-0 flex-1">
-          <Topbar
-            onParse={() => setParseOpen(true)}
-            onToggleSidebar={() => setSidebarOpen(true)}
-            onRefresh={handleRefresh}
-            refreshing={refreshing}
-            currentView={mainView}
-            onViewChange={setMainView}
-            onOpenBilling={() => setBillingOpen(true)}
-          />
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col md:block">
+        <Topbar
+          onParse={() => setParseOpen(true)}
+          onToggleSidebar={() => setSidebarOpen(true)}
+          onRefresh={handleRefresh}
+          refreshing={refreshing}
+          currentView={mainView}
+          onViewChange={setMainView}
+          onOpenBilling={() => setBillingOpen(true)}
+        />
 
-          <main className="mx-auto max-w-[1640px] px-4 py-6 pb-24 lg:px-8 lg:py-8 lg:pb-8">
+        <main className="mx-auto min-h-0 w-full max-w-[1640px] flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain px-4 py-5 pb-6 md:overflow-visible md:pb-8 lg:px-8 lg:py-8">
             {mainView === "telegram" ? (
               <TelegramRadarView showToast={showToast} initialTab={radarSubTab} />
             ) : mainView === "accounts" ? (
@@ -457,7 +457,7 @@ export default function HomePage() {
 
             <div className="mt-6 flex flex-col gap-3">
               <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-                <div className="flex items-center gap-2.5">
+                <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                   <h1 className="text-xl font-semibold text-[#F3F4F6] tracking-tight">
                     База лидов
                   </h1>
@@ -470,15 +470,15 @@ export default function HomePage() {
                     </span>
                   )}
                   {debouncedSearch ? (
-                    <span className="text-xs text-[#6B7280] hidden md:inline">
+                    <span className="text-xs text-[#6B7280] truncate max-w-[200px] hidden md:inline">
                       · «{debouncedSearch}»
                     </span>
                   ) : null}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   {/* Поиск */}
-                  <div className="relative min-w-[170px] flex-1 sm:w-64 sm:flex-none">
+                  <div className="relative w-full min-w-0 sm:w-64">
                     <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
                     <input
                       value={search}
@@ -497,112 +497,114 @@ export default function HomePage() {
                     ) : null}
                   </div>
 
-                  {/* Сортировка */}
-                  <div className="relative">
-                    <select
-                      value={sort}
-                      onChange={(event) => setSort(event.target.value as SortKey)}
-                      className="h-9 appearance-none rounded-lg border border-white/[0.07] bg-[#1A1C23] pl-3 pr-8 text-xs font-medium text-[#F3F4F6] outline-none transition hover:border-white/20"
-                    >
-                      <option value="new" className="bg-[#1A1C23]">Сначала новые</option>
-                      <option value="rating" className="bg-[#1A1C23]">По рейтингу</option>
-                      <option value="reviews" className="bg-[#1A1C23]">По отзывам</option>
-                      <option value="name" className="bg-[#1A1C23]">По названию</option>
-                    </select>
-                    <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7280]" />
-                  </div>
+                  <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
+                    {/* Сортировка */}
+                    <div className="relative min-w-0 flex-1 sm:flex-none">
+                      <select
+                        value={sort}
+                        onChange={(event) => setSort(event.target.value as SortKey)}
+                        className="h-9 w-full appearance-none rounded-lg border border-white/[0.07] bg-[#1A1C23] pl-3 pr-7 text-xs font-medium text-[#F3F4F6] outline-none transition hover:border-white/20"
+                      >
+                        <option value="new" className="bg-[#1A1C23]">Сначала новые</option>
+                        <option value="rating" className="bg-[#1A1C23]">По рейтингу</option>
+                        <option value="reviews" className="bg-[#1A1C23]">По отзывам</option>
+                        <option value="name" className="bg-[#1A1C23]">По названию</option>
+                      </select>
+                      <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7280]" />
+                    </div>
 
-                  {/* Компактный Экспорт [ ↓ ] с дропдауном */}
-                  <div className="relative" ref={exportRef}>
+                    {/* Компактный Экспорт [ ↓ ] с дропдауном */}
+                    <div className="relative shrink-0" ref={exportRef}>
+                      <button
+                        onClick={() => setExportOpen((prev) => !prev)}
+                        className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${
+                          exportOpen
+                            ? "border-zinc-500 bg-zinc-800 text-white"
+                            : "border-[#24262D] bg-[#111215] text-zinc-400 hover:border-[#343742] hover:text-white"
+                        }`}
+                        title="Экспорт базы (CSV / Excel)"
+                        aria-label="Экспорт базы"
+                      >
+                        <Download size={14} />
+                      </button>
+
+                      {exportOpen && (
+                        <div className="absolute right-0 top-full z-50 mt-1.5 w-44 rounded-xl border border-[#24262D] bg-[#15171C] p-1.5 shadow-card backdrop-blur-xl animate-fadeIn">
+                          <button
+                            onClick={() => {
+                              setExportOpen(false);
+                              window.open(api.exportUrl(filters, debouncedSearch, sort, "csv"), "_blank");
+                            }}
+                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-zinc-300 transition hover:bg-[#1E2128] hover:text-white"
+                          >
+                            <FileText size={13} className="text-zinc-400" />
+                            <span>Экспорт в CSV</span>
+                          </button>
+                          <button
+                            onClick={() => {
+                              setExportOpen(false);
+                              window.open(api.exportUrl(filters, debouncedSearch, sort, "xlsx"), "_blank");
+                            }}
+                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-[#9CA3AF] transition hover:bg-[#242731] hover:text-[#F3F4F6]"
+                          >
+                            <FileSpreadsheet size={13} className="text-[#10B981]" />
+                            <span>Экспорт в Excel (.xlsx)</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Переключатель вида: Таблица / Карточки */}
+                    <div className="hidden md:flex shrink-0 items-center rounded-lg border border-[#22252A] bg-[#121417] p-0.5">
+                      <button
+                        onClick={() => setViewMode("table")}
+                        className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition ${
+                          viewMode === "table" ? "bg-[#22252A] text-white" : "text-[#71717A] hover:text-white"
+                        }`}
+                        title="Табличный вид (CRM)"
+                      >
+                        <List size={14} />
+                      </button>
+                      <button
+                        onClick={() => setViewMode("grid")}
+                        className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition ${
+                          viewMode === "grid" ? "bg-[#22252A] text-white" : "text-[#71717A] hover:text-white"
+                        }`}
+                        title="Карточки"
+                      >
+                        <LayoutGrid size={14} />
+                      </button>
+                    </div>
+
+                    {/* Компактная кнопка «Касание по выборке» */}
                     <button
-                      onClick={() => setExportOpen((prev) => !prev)}
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${
-                        exportOpen
-                          ? "border-zinc-500 bg-zinc-800 text-white"
-                          : "border-[#24262D] bg-[#111215] text-zinc-400 hover:border-[#343742] hover:text-white"
-                      }`}
-                      title="Экспорт базы (CSV / Excel)"
-                      aria-label="Экспорт базы"
+                      onClick={() => {
+                        triggerHaptic("medium");
+                        setOutreachOpen(true);
+                      }}
+                      className="btn-primary !h-9 !px-3 shrink-0"
+                      title="Запустить мягкий аутрич по текущей выборке"
                     >
-                      <Download size={14} />
+                      <Send size={13} />
+                      <span className="hidden sm:inline">Рассылка</span>
+                      <span className="font-mono text-[11px] opacity-70">{formatNumber(total)}</span>
                     </button>
 
-                    {exportOpen && (
-                      <div className="absolute right-0 top-full z-50 mt-1.5 w-44 rounded-xl border border-[#24262D] bg-[#15171C] p-1.5 shadow-card backdrop-blur-xl animate-fadeIn">
-                        <button
-                          onClick={() => {
-                            setExportOpen(false);
-                            window.open(api.exportUrl(filters, debouncedSearch, sort, "csv"), "_blank");
-                          }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-zinc-300 transition hover:bg-[#1E2128] hover:text-white"
-                        >
-                          <FileText size={13} className="text-zinc-400" />
-                          <span>Экспорт в CSV</span>
-                        </button>
-                        <button
-                          onClick={() => {
-                            setExportOpen(false);
-                            window.open(api.exportUrl(filters, debouncedSearch, sort, "xlsx"), "_blank");
-                          }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-[#9CA3AF] transition hover:bg-[#242731] hover:text-[#F3F4F6]"
-                        >
-                          <FileSpreadsheet size={13} className="text-[#10B981]" />
-                          <span>Экспорт в Excel (.xlsx)</span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Переключатель вида: Таблица / Карточки */}
-                  <div className="hidden md:flex items-center rounded-lg border border-[#22252A] bg-[#121417] p-0.5">
+                    {/* Компактная квадратная кнопка Фильтры в одну строку */}
                     <button
-                      onClick={() => setViewMode("table")}
-                      className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition ${
-                        viewMode === "table" ? "bg-[#22252A] text-white" : "text-[#71717A] hover:text-white"
-                      }`}
-                      title="Табличный вид (CRM)"
+                      onClick={() => setSidebarOpen(true)}
+                      className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#22252A] bg-[#121417] text-[#A1A1AA] transition hover:border-[#32363E] hover:text-white lg:hidden"
+                      title="Фильтры"
+                      aria-label="Фильтры"
                     >
-                      <List size={14} />
-                    </button>
-                    <button
-                      onClick={() => setViewMode("grid")}
-                      className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition ${
-                        viewMode === "grid" ? "bg-[#22252A] text-white" : "text-[#71717A] hover:text-white"
-                      }`}
-                      title="Карточки"
-                    >
-                      <LayoutGrid size={14} />
+                      <SlidersHorizontal size={14} />
+                      {activeCount ? (
+                        <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#F4F4F5] px-1 font-mono text-[10px] font-bold text-[#09090B] tabular-nums">
+                          {activeCount}
+                        </span>
+                      ) : null}
                     </button>
                   </div>
-
-                  {/* Компактная кнопка «Касание по выборке» */}
-                  <button
-                    onClick={() => {
-                      triggerHaptic("medium");
-                      setOutreachOpen(true);
-                    }}
-                    className="btn-primary !h-9 !px-3.5 shrink-0"
-                    title="Запустить мягкий аутрич по текущей выборке"
-                  >
-                    <Send size={13} />
-                    <span className="hidden sm:inline">Рассылка</span>
-                    <span className="font-mono text-[11px] opacity-70">{formatNumber(total)}</span>
-                  </button>
-
-                  {/* Компактная квадратная кнопка Фильтры в одну строку с инпутом */}
-                  <button
-                    onClick={() => setSidebarOpen(true)}
-                    className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#22252A] bg-[#121417] text-[#A1A1AA] transition hover:border-[#32363E] hover:text-white lg:hidden"
-                    title="Фильтры"
-                    aria-label="Фильтры"
-                  >
-                    <SlidersHorizontal size={14} />
-                    {activeCount ? (
-                      <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#F4F4F5] px-1 font-mono text-[10px] font-bold text-[#09090B] tabular-nums">
-                        {activeCount}
-                      </span>
-                    ) : null}
-                  </button>
                 </div>
               </div>
 
@@ -823,6 +825,7 @@ export default function HomePage() {
           </>
         )}
       </main>
+          <BottomNav activeTab={currentBottomTab} onSelectTab={handleBottomTabSelect} />
         </div>
       </div>
 
@@ -891,8 +894,6 @@ export default function HomePage() {
       ) : null}
 
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
-
-      <BottomNav activeTab={currentBottomTab} onSelectTab={handleBottomTabSelect} />
 
       <LLMSelectorModal
         isOpen={pricingOpen}

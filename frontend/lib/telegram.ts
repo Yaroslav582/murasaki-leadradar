@@ -54,6 +54,7 @@ export interface TelegramWebApp {
   ready: () => void;
   expand: () => void;
   close: () => void;
+  onEvent?: (eventType: string, cb: () => void) => void;
   setHeaderColor: (color: string) => void;
   setBackgroundColor: (color: string) => void;
 }
@@ -132,11 +133,21 @@ export function initTelegramWebApp(): void {
   const tg = getTelegramWebApp();
   if (!tg) return;
 
+  const syncViewportHeight = () => {
+    if (typeof document === "undefined") return;
+    const h = tg.viewportStableHeight || tg.viewportHeight;
+    if (h && h > 200) {
+      document.documentElement.style.setProperty("--app-height", `${h}px`);
+    }
+  };
+
   try {
     tg.ready();
     tg.expand();
-    tg.setHeaderColor("#000000");
-    tg.setBackgroundColor("#07080f");
+    tg.setHeaderColor("#0B0C0E");
+    tg.setBackgroundColor("#0B0C0E");
+    syncViewportHeight();
+    tg.onEvent?.("viewportChanged", syncViewportHeight);
   } catch {
     // Ignore if not in iframe
   }

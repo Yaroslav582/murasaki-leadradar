@@ -41,8 +41,8 @@ export default function BottomNav({
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#24262D] bg-[#0B0C0E]/90 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-1.5 backdrop-blur-md md:hidden">
-      <div className="mx-auto flex max-w-md items-center justify-around">
+    <nav className="shrink-0 z-40 w-full max-w-full border-t border-[#24262D] bg-[#0B0C0E]/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-1.5 backdrop-blur-md md:hidden">
+      <div className="mx-auto grid w-full max-w-md grid-cols-5 items-center">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           const Icon = tab.icon;
@@ -54,14 +54,14 @@ export default function BottomNav({
                 triggerHaptic("light");
                 onSelectTab(tab.id);
               }}
-              className={`relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-2.5 py-1.5 transition-colors ${
+              className={`relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 transition-colors ${
                 isActive ? "text-white" : "text-zinc-500 hover:text-zinc-300"
               }`}
             >
               <div className="relative flex h-5 w-5 items-center justify-center">
                 <Icon size={17} strokeWidth={isActive ? 2.1 : 1.75} className={isActive ? "text-white" : "text-zinc-500"} />
               </div>
-              <span className={`truncate text-[11px] tracking-tight ${isActive ? "font-semibold text-white" : "font-medium text-zinc-500"}`}>
+              <span className={`max-w-full truncate text-[11px] tracking-tight ${isActive ? "font-semibold text-white" : "font-medium text-zinc-500"}`}>
                 {tab.label}
               </span>
             </button>
