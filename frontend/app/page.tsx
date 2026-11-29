@@ -30,6 +30,7 @@ import InboxView from "@/components/InboxView";
 import JobBanner from "@/components/JobBanner";
 import LeadCard from "@/components/LeadCard";
 import LeadDrawer from "@/components/LeadDrawer";
+import LiquidBackdrop from "@/components/LiquidBackdrop";
 import LLMSelectorModal from "@/components/LLMSelectorModal";
 import OutreachModal from "@/components/OutreachModal";
 import ParseModal from "@/components/ParseModal";
@@ -427,8 +428,9 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen w-full">
-      <div className="flex h-[var(--app-height,100dvh)] w-full flex-col overflow-hidden md:h-auto md:min-h-screen md:flex-row md:overflow-x-clip">
+    <div className="relative min-h-screen w-full">
+      <LiquidBackdrop />
+      <div className="relative z-10 flex h-[var(--app-height,100dvh)] w-full flex-col overflow-hidden md:h-auto md:min-h-screen md:flex-row md:overflow-x-clip">
       <div className="sticky top-0 z-30 hidden h-screen shrink-0 lg:block">{sidebar}</div>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col md:block">
