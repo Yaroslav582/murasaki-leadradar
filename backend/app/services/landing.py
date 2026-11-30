@@ -1486,26 +1486,38 @@ def render_jinja_demo(
     all_photos = list(dict.fromkeys(all_photos))
     business_photos = [url for url in all_photos if "/static/stock/" not in url]
     has_business_photos = bool(business_photos)
+    vision_sorted = bool(raw_hero_product or raw_interior or rejected_set)
+
     if has_business_photos:
         fb_hero = ""
         fb_works = []
         fb_interior = []
-    if has_explicit_split:
-        work_urls = list(dict.fromkeys(raw_hero_product)) or (business_photos[:3] if has_business_photos else fb_works[:3])
+
+    if has_explicit_split and vision_sorted:
+        # Strict Vision AI split: never leak raw/interior photos into works or works/faces into interior
+        work_urls = list(dict.fromkeys(raw_hero_product))
         used_works = set(work_urls)
-        interior_candidates = [u for u in dict.fromkeys(raw_interior) if u not in used_works]
+        interior_urls = [u for u in dict.fromkeys(raw_interior) if u not in used_works]
+        effective_hero = (
+            (work_urls[0] if work_urls else None)
+            or (interior_urls[0] if interior_urls else None)
+            or (hero_image if has_business_photos and hero_image not in rejected_set else None)
+            or fb_hero
+            or ""
+        )
+    elif has_explicit_split:
+        # Vision AI didn't produce a split (timeout/fallback): use curated business photos without duplicating
+        work_urls = (business_photos[:3] if has_business_photos else fb_works[:3])
+        used_works = set(work_urls)
         interior_urls = (
-            interior_candidates
-            or [u for u in business_photos if u not in used_works][:3]
+            [u for u in business_photos if u not in used_works][:3]
             or [u for u in fb_interior if u not in used_works][:3]
-            or fb_interior[:3]
         )
         effective_hero = (
-            (raw_hero_product[0] if raw_hero_product else None)
-            or (hero_image if has_business_photos else None)
+            (hero_image if has_business_photos else None)
             or (all_photos[0] if has_business_photos and all_photos else None)
             or fb_hero
-            or (raw_interior[0] if raw_interior else None)
+            or (work_urls[0] if work_urls else "")
         )
     else:
         safe_hero_in = (

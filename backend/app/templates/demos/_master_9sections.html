@@ -165,6 +165,7 @@
 </section>
 
 <!-- 4A. GALLERY 1: WORKS / MENU CAROUSEL (hero_product) -->
+{% if work_cards %}
 <section id="works" class="py-16 md:py-24 reveal">
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
@@ -189,8 +190,10 @@
     </div>
   </div>
 </section>
+{% endif %}
 
 <!-- 4B. GALLERY 2: ATMOSPHERE & INTERIOR BENTO (interior) -->
+{% if interior_photos %}
 <section class="border-y py-16 md:py-24 reveal" style="background-color: var(--alt-bg); border-color: var(--border);">
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
     <p class="text-xs font-bold uppercase tracking-widest" style="color: var(--accent);">Пространство</p>
@@ -206,6 +209,7 @@
     </div>
   </div>
 </section>
+{% endif %}
 
 <!-- 5. INTERACTIVE PRICE LIST WITH CATEGORY TABS (6-8 ITEMS) -->
 <section id="services" class="py-16 md:py-24 reveal">
