@@ -574,6 +574,47 @@ export const api = {
       method: "POST",
     });
   },
+  getAiSettings() {
+    return request<{
+      demo_delay_min: number;
+      demo_delay_max: number;
+      tone: "friendly" | "expert" | "short";
+      stop_words: string[];
+      portfolio_url: string;
+      typing_enabled: boolean;
+    }>("/api/dialogs/ai-settings");
+  },
+  updateAiSettings(payload: {
+    demo_delay_min?: number;
+    demo_delay_max?: number;
+    tone?: "friendly" | "expert" | "short";
+    stop_words?: string[];
+    portfolio_url?: string;
+    typing_enabled?: boolean;
+  }) {
+    return request<{
+      demo_delay_min: number;
+      demo_delay_max: number;
+      tone: "friendly" | "expert" | "short";
+      stop_words: string[];
+      portfolio_url: string;
+      typing_enabled: boolean;
+    }>("/api/dialogs/ai-settings", { method: "PUT", body: JSON.stringify(payload) });
+  },
+  getAbStats() {
+    return request<{
+      styles: Array<{
+        style: string;
+        demos: number;
+        opened: number;
+        views: number;
+        replies: number;
+        deals: number;
+        open_rate: number;
+        reply_rate: number;
+      }>;
+    }>("/api/meta/ab-stats");
+  },
 
   // Interactive Telegram Login & Archive Import
   sendAuthCode(payload: { phone: string; proxy_id?: string; device_model?: string }) {

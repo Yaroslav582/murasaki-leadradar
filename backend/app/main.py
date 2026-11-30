@@ -129,9 +129,12 @@ async def lifespan(app: FastAPI):
     keep_alive_service.start()
     outreach_worker.start_followup_loop()
     outreach_worker.start_autonomous_loop()
+    from app.services.inbox_service import inbox_service
+    inbox_service.start_scheduled_demo_loop()
     try:
         yield
     finally:
+        inbox_service.stop_scheduled_demo_loop()
         outreach_worker.stop_autonomous_loop()
         outreach_worker.stop_followup_loop()
         keep_alive_service.stop()

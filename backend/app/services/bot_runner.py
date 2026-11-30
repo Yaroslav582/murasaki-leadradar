@@ -65,6 +65,10 @@ class TelegramBotRunner:
                 pass
             return
 
+        if cb_data.startswith(("dlg_send_demo:", "dlg_ai_on:", "dlg_manual:", "ol_send_demo:")):
+            await self._handle_dialog_action_callback(client, base_url, cb_id, chat_id, cb_data)
+            return
+
         # 0b. Action: Toggle Autonomous Outreach Worker (outreach_toggle:on|off) or clear pause (outreach_resume)
         if cb_data == "outreach_resume":
             from app.services.outreach_worker import outreach_worker
@@ -596,6 +600,86 @@ class TelegramBotRunner:
                     "disable_web_page_preview": True,
                 },
             )
+
+    async def _handle_dialog_action_callback(
+        self,
+        client: httpx.AsyncClient,
+        base_url: str,
+        cb_id: str,
+        chat_id: int,
+        cb_data: str,
+    ) -> None:
+        """Handle quick action inline buttons on reply-forward / demo-view alerts."""
+        from app.db import SessionLocal
+        from app.models import Dialog, OutreachLead
+        from app.services.inbox_service import inbox_service
+
+        action, target_id = cb_data.split(":", 1)
+        answer_text = "Готово"
+        follow_msg = ""
+
+        try:
+            async with SessionLocal() as db:
+                if action in ("dlg_send_demo", "dlg_ai_on", "dlg_manual"):
+                    dlg = await db.get(Dialog, target_id)
+                    if not dlg:
+                        answer_text = "Диалог не найден"
+                    elif action == "dlg_ai_on":
+                        dlg.ai_auto_reply_enabled = True
+                        dlg.status = "ai_handling"
+                        await db.commit()
+                        answer_text = "🤖 ИИ-автоответчик включён"
+                        follow_msg = f"🤖 ИИ-дожим включён для <b>{html.escape(dlg.peer_name or dlg.peer_username or dlg.peer_id)}</b>"
+                    elif action == "dlg_manual":
+                        dlg.ai_auto_reply_enabled = False
+                        dlg.status = "manual"
+                        dlg.scheduled_demo_at = None
+                        await db.commit()
+                        answer_text = "✋ Переведено в ручной режим"
+                        follow_msg = f"✋ Диалог с <b>{html.escape(dlg.peer_name or dlg.peer_username or dlg.peer_id)}</b> переведён в ручной режим"
+                    elif action == "dlg_send_demo":
+                        prev_enabled = dlg.ai_auto_reply_enabled
+                        prev_status = dlg.status
+                        dlg.ai_auto_reply_enabled = True
+                        if dlg.status == "manual":
+                            dlg.status = "ai_handling"
+                        await db.commit()
+                        res = await inbox_service.generate_ai_reply(db, dlg.id, demo_requested=True)
+                        dlg.ai_auto_reply_enabled = prev_enabled
+                        if prev_status == "manual":
+                            dlg.status = "manual"
+                        await db.commit()
+                        answer_text = "📤 Демо отправлено!" if res.get("text") else "⚠️ Не удалось отправить демо"
+                        if res.get("text"):
+                            follow_msg = f"📤 Демо отправлено клиенту <b>{html.escape(dlg.peer_name or dlg.peer_username or dlg.peer_id)}</b>"
+                elif action == "ol_send_demo":
+                    ol = await db.get(OutreachLead, target_id)
+                    if not ol:
+                        answer_text = "Лид не найден"
+                    else:
+                        from app.services.outreach_worker import outreach_worker
+                        ok = await outreach_worker._dispatch_outreach_demo_row(db, ol)
+                        answer_text = "📤 Демо отправлено!" if ok else "⚠️ Не удалось отправить демо"
+        except Exception as exc:
+            logger.warning("Dialog action callback error (%s): %s", cb_data, exc)
+            answer_text = f"Ошибка: {str(exc)[:60]}"
+
+        try:
+            await client.post(
+                f"{base_url}/answerCallbackQuery",
+                json={"callback_query_id": cb_id, "text": answer_text},
+            )
+        except Exception:
+            pass
+
+        if follow_msg:
+            try:
+                await client.post(
+                    f"{base_url}/sendMessage",
+                    json={"chat_id": chat_id, "text": follow_msg, "parse_mode": "HTML"},
+                )
+            except Exception:
+                pass
 
     def _format_outreach_status(self, st: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         enabled = bool(st.get("enabled"))

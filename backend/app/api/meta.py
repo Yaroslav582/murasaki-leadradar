@@ -126,3 +126,48 @@ async def get_system_logs(
         for l in logs
     ]
 
+
+@router.get("/meta/ab-stats")
+async def get_ab_stats(session: AsyncSession = Depends(get_session)) -> dict:
+    """Aggregate demo style performance (views, opens, replies/deals)."""
+    from app.models import OutreachLead
+
+    demos = (await session.execute(select(DemoSite))).scalars().all()
+    leads_by_demo: dict[str, Lead] = {}
+    for ld in (await session.execute(select(Lead).where(Lead.demo_id.is_not(None)))).scalars().all():
+        if ld.demo_id:
+            leads_by_demo[ld.demo_id] = ld
+
+    ol_by_demo: dict[str, OutreachLead] = {}
+    for ol in (await session.execute(select(OutreachLead).where(OutreachLead.demo_id.is_not(None)))).scalars().all():
+        if ol.demo_id:
+            ol_by_demo[ol.demo_id] = ol
+
+    buckets: dict[str, dict] = {}
+    for d in demos:
+        style_key = (d.style or "default").strip() or "default"
+        b = buckets.setdefault(
+            style_key,
+            {"style": style_key, "demos": 0, "opened": 0, "views": 0, "replies": 0, "deals": 0},
+        )
+        b["demos"] += 1
+        views = int(d.views_count or 0)
+        b["views"] += views
+        ol = ol_by_demo.get(d.id)
+        ld = leads_by_demo.get(d.id)
+        if views > 0 or (ol and ol.is_opened):
+            b["opened"] += 1
+        if (ol and (ol.has_reply or ol.status == "replied")) or (ld and ld.status in ("replied", "deal")):
+            b["replies"] += 1
+        if ld and ld.status == "deal":
+            b["deals"] += 1
+
+    items = []
+    for b in buckets.values():
+        demos_cnt = max(b["demos"], 1)
+        b["open_rate"] = round((b["opened"] / demos_cnt) * 100, 1)
+        b["reply_rate"] = round((b["replies"] / demos_cnt) * 100, 1)
+        items.append(b)
+    items.sort(key=lambda x: (x["replies"], x["opened"], x["demos"]), reverse=True)
+    return {"styles": items}
+

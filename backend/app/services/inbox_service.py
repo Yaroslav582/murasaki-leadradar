@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import random
 import re
+from datetime import timedelta
 from typing import Any, Optional
 
 import httpx
@@ -13,7 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from app.config import settings
 from app.db import SessionLocal
-from app.models import DemoSite, Dialog, Lead, Message, TgAccount, User, utcnow
+from app.models import AppSetting, DemoSite, Dialog, Lead, Message, OutreachLead, TgAccount, User, utcnow
 from app.services.account_pool import account_pool
 from app.services.billing import check_and_spend
 from app.services.ai_router import ask_ai
@@ -50,6 +52,58 @@ class InboxService:
 
     def __init__(self) -> None:
         self._pending_demo_dialogs: set[str] = set()
+        self._scheduler_task: asyncio.Task | None = None
+
+    async def get_ai_settings(self, session: AsyncSession) -> dict[str, Any]:
+        """Load AI Inbox assistant settings from AppSetting with safe defaults."""
+        defaults: dict[str, Any] = {
+            "demo_delay_min": int(self.DEMO_REPLY_DELAY_MIN_SEC),
+            "demo_delay_max": int(self.DEMO_REPLY_DELAY_MAX_SEC),
+            "tone": "friendly",
+            "stop_words": [],
+            "portfolio_url": settings.telegram_portfolio_url or "",
+            "typing_enabled": True,
+        }
+        row = await session.get(AppSetting, "ai_inbox_settings")
+        if row and row.value:
+            try:
+                parsed = json.loads(row.value)
+                if isinstance(parsed, dict):
+                    defaults.update({k: v for k, v in parsed.items() if v is not None})
+            except Exception:
+                pass
+        return defaults
+
+    async def save_ai_settings(self, session: AsyncSession, payload: dict[str, Any]) -> dict[str, Any]:
+        """Persist AI Inbox assistant settings to AppSetting."""
+        current = await self.get_ai_settings(session)
+        if "demo_delay_min" in payload and payload["demo_delay_min"] is not None:
+            current["demo_delay_min"] = max(5, min(900, int(payload["demo_delay_min"])))
+        if "demo_delay_max" in payload and payload["demo_delay_max"] is not None:
+            current["demo_delay_max"] = max(current["demo_delay_min"], min(1800, int(payload["demo_delay_max"])))
+        if "tone" in payload and payload["tone"] in ("friendly", "expert", "short"):
+            current["tone"] = payload["tone"]
+        if "stop_words" in payload and isinstance(payload["stop_words"], list):
+            current["stop_words"] = [str(w).strip().lower() for w in payload["stop_words"] if str(w).strip()]
+        if "portfolio_url" in payload and payload["portfolio_url"] is not None:
+            current["portfolio_url"] = str(payload["portfolio_url"]).strip()
+        if "typing_enabled" in payload and payload["typing_enabled"] is not None:
+            current["typing_enabled"] = bool(payload["typing_enabled"])
+
+        row = await session.get(AppSetting, "ai_inbox_settings")
+        if row is None:
+            row = AppSetting(key="ai_inbox_settings", value=json.dumps(current, ensure_ascii=False))
+            session.add(row)
+        else:
+            row.value = json.dumps(current, ensure_ascii=False)
+        await session.commit()
+        return current
+
+    def check_stop_words(self, text: str, stop_words: list[str] | None) -> bool:
+        if not stop_words or not text:
+            return False
+        lower = text.lower()
+        return any(sw in lower for sw in stop_words if sw)
 
     def check_deal_signals(self, text: str) -> bool:
         """Analyzes text for commercial buying intent and deal closing signals."""
@@ -71,9 +125,13 @@ class InboxService:
             return True
         return False
 
-    def get_demo_delay_seconds(self) -> float:
+    def get_demo_delay_seconds(self, ai_settings: dict[str, Any] | None = None) -> float:
         """Random human-like delay (seconds) before sending a requested demo."""
-        return random.uniform(self.DEMO_REPLY_DELAY_MIN_SEC, self.DEMO_REPLY_DELAY_MAX_SEC)
+        low = float((ai_settings or {}).get("demo_delay_min", self.DEMO_REPLY_DELAY_MIN_SEC))
+        high = float((ai_settings or {}).get("demo_delay_max", self.DEMO_REPLY_DELAY_MAX_SEC))
+        if high < low:
+            high = low
+        return random.uniform(low, high)
 
     @staticmethod
     def _clean_url_punctuation(text: str, url: str) -> str:
@@ -211,7 +269,17 @@ class InboxService:
 
         history_text = "\n".join(history_lines) if history_lines else "Диалог только начат."
 
+        ai_settings = await self.get_ai_settings(session)
         last_client_msg = next((m.text for m in reversed(messages) if m.direction == "in"), "")
+
+        if self.check_stop_words(last_client_msg, ai_settings.get("stop_words")):
+            logger.info("Stop-word detected in dialog %s — switching to manual", dialog_id)
+            dialog.ai_auto_reply_enabled = False
+            dialog.status = "manual"
+            dialog.scheduled_demo_at = None
+            await session.commit()
+            return {"message_id": None, "text": "", "status": "manual", "is_deal": False}
+
         wants_demo = demo_requested or self.is_demo_request(last_client_msg)
 
         demo_url: str | None = None
@@ -221,12 +289,19 @@ class InboxService:
             except Exception as demo_err:
                 logger.warning("Failed to prepare demo for lead %s: %s", lead.id, demo_err)
 
-        portfolio_url = settings.telegram_portfolio_url or ""
+        portfolio_url = ai_settings.get("portfolio_url") or settings.telegram_portfolio_url or ""
         portfolio_ref = f"Портфолио: {portfolio_url}. " if portfolio_url else ""
+        tone = ai_settings.get("tone", "friendly")
+        tone_hint = {
+            "friendly": "Тон дружелюбный, тёплый и живой.",
+            "expert": "Тон уверенный, экспертный и деловой.",
+            "short": "Отвечай максимально сжато: 1–2 короткие фразы по делу.",
+        }.get(tone, "Тон дружелюбный и деловой.")
 
         if demo_url:
             system_prompt = (
                 "Ты — веб-разработчик / менеджер веб-студии. Клиент попросил показать демо-версию сайта. "
+                f"{tone_hint} "
                 "Коротко и естественно (2-3 предложения) отправь ему ссылку на готовое демо для его компании. "
                 "ОБЯЗАТЕЛЬНО вынеси ссылку на ОТДЕЛЬНУЮ строку и НЕ ставь после неё точку или скобку. "
                 "В конце спокойно спроси, как ему формат и что хочется доработать."
@@ -240,6 +315,7 @@ class InboxService:
         else:
             system_prompt = (
                 "Ты — профессиональный менеджер по продажам веб-студии. "
+                f"{tone_hint} "
                 "Твоя задача — вежливо, уверенно и кратко квалифицировать клиента, "
                 f"{portfolio_ref}"
                 "и договориться о созвоне или демонстрации. "
@@ -298,10 +374,11 @@ class InboxService:
         )
         session.add(new_msg)
         dialog.last_message_at = utcnow()
+        dialog.scheduled_demo_at = None
         await session.commit()
         await session.refresh(new_msg)
 
-        # Attempt sending to Telegram
+        # Attempt sending to Telegram with human-like typing indicator
         try:
             acc = await session.get(TgAccount, dialog.account_id)
             if acc:
@@ -310,6 +387,12 @@ class InboxService:
                 if await client.is_user_authorized():
                     peer_val = dialog.peer_username or int(dialog.peer_id) if dialog.peer_id.isdigit() else dialog.peer_id
                     entity = await client.get_entity(peer_val)
+                    if ai_settings.get("typing_enabled", True) and hasattr(client, "action"):
+                        try:
+                            async with client.action(entity, "typing"):
+                                await asyncio.sleep(random.uniform(2.5, 4.8))
+                        except Exception:
+                            pass
                     sent = await client.send_message(entity, ai_text, parse_mode="md", link_preview=False)
                     new_msg.tg_message_id = getattr(sent, "id", None)
                     await session.commit()
@@ -368,7 +451,14 @@ class InboxService:
 
         self._pending_demo_dialogs.add(dialog_id)
         try:
-            delay = self.get_demo_delay_seconds()
+            async with SessionLocal() as sched_session:
+                ai_settings = await self.get_ai_settings(sched_session)
+                delay = self.get_demo_delay_seconds(ai_settings)
+                d_row = await sched_session.get(Dialog, dialog_id)
+                if d_row:
+                    d_row.scheduled_demo_at = utcnow() + timedelta(seconds=delay)
+                    await sched_session.commit()
+
             logger.info(
                 "Lead requested demo in dialog %s — scheduling reply in %.1f seconds",
                 dialog_id,
@@ -382,9 +472,10 @@ class InboxService:
                     not fresh_dialog
                     or not fresh_dialog.ai_auto_reply_enabled
                     or fresh_dialog.status in ("deal", "manual")
+                    or fresh_dialog.scheduled_demo_at is None
                 ):
                     logger.info(
-                        "Delayed demo reply cancelled for dialog %s: state changed during wait",
+                        "Delayed demo reply cancelled for dialog %s: state changed or already sent",
                         dialog_id,
                     )
                     return
@@ -395,6 +486,57 @@ class InboxService:
             logger.error("Failed delayed demo reply for dialog %s: %s", dialog_id, e)
         finally:
             self._pending_demo_dialogs.discard(dialog_id)
+
+    async def process_due_scheduled_demos(self) -> int:
+        """Pick up any persisted Dialog/OutreachLead demo replies due after restart."""
+        processed = 0
+        now = utcnow()
+        async with SessionLocal() as session:
+            due_dialogs = (
+                await session.execute(
+                    select(Dialog).where(
+                        Dialog.scheduled_demo_at.is_not(None),
+                        Dialog.scheduled_demo_at <= now,
+                        Dialog.ai_auto_reply_enabled.is_(True),
+                        Dialog.status == "ai_handling",
+                    )
+                )
+            ).scalars().all()
+
+            for dlg in due_dialogs:
+                if dlg.id in self._pending_demo_dialogs:
+                    continue
+                try:
+                    await self.generate_ai_reply(session, dlg.id, demo_requested=True)
+                    processed += 1
+                except Exception as exc:
+                    logger.warning("Scheduled demo recovery failed for dialog %s: %s", dlg.id, exc)
+                    dlg.scheduled_demo_at = None
+                    await session.commit()
+        return processed
+
+    def start_scheduled_demo_loop(self) -> None:
+        if self._scheduler_task and not self._scheduler_task.done():
+            return
+
+        async def _loop() -> None:
+            while True:
+                try:
+                    await asyncio.sleep(15.0)
+                    await self.process_due_scheduled_demos()
+                    from app.services.outreach_worker import outreach_worker
+                    await outreach_worker.process_due_outreach_demos()
+                except asyncio.CancelledError:
+                    break
+                except Exception as exc:
+                    logger.debug("Scheduled demo loop notice: %s", exc)
+
+        self._scheduler_task = asyncio.create_task(_loop())
+
+    def stop_scheduled_demo_loop(self) -> None:
+        if self._scheduler_task and not self._scheduler_task.done():
+            self._scheduler_task.cancel()
+            self._scheduler_task = None
 
 
 inbox_service = InboxService()

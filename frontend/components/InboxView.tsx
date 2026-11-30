@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  BarChart3,
   Bot,
   CheckCircle2,
   ChevronRight,
@@ -11,8 +12,10 @@ import {
   MessageSquare,
   RefreshCw,
   Send,
+  Settings,
   Sparkles,
   User,
+  X,
   Zap,
 } from "lucide-react";
 import { api } from "@/lib/api";
@@ -96,7 +99,77 @@ export default function InboxView({
   const [sending, setSending] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [aiGenerating, setAiGenerating] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showAbModal, setShowAbModal] = useState(false);
+  const [aiSettings, setAiSettings] = useState({
+    demo_delay_min: 45,
+    demo_delay_max: 180,
+    tone: "friendly" as "friendly" | "expert" | "short",
+    stop_words: [] as string[],
+    portfolio_url: "",
+    typing_enabled: true,
+  });
+  const [stopWordsInput, setStopWordsInput] = useState("");
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [abStyles, setAbStyles] = useState<
+    Array<{
+      style: string;
+      demos: number;
+      opened: number;
+      views: number;
+      replies: number;
+      deals: number;
+      open_rate: number;
+      reply_rate: number;
+    }>
+  >([]);
+  const [abLoading, setAbLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const openAiSettings = async () => {
+    setShowSettingsModal(true);
+    try {
+      const s = await api.getAiSettings();
+      setAiSettings(s);
+      setStopWordsInput((s.stop_words || []).join(", "));
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : "Не удалось загрузить настройки ИИ", "error");
+    }
+  };
+
+  const saveAiSettings = async () => {
+    setSavingSettings(true);
+    try {
+      const stopWords = stopWordsInput
+        .split(",")
+        .map((w) => w.trim().toLowerCase())
+        .filter(Boolean);
+      const updated = await api.updateAiSettings({
+        ...aiSettings,
+        stop_words: stopWords,
+      });
+      setAiSettings(updated);
+      setShowSettingsModal(false);
+      showToast("Настройки ИИ сохранены", "success");
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : "Ошибка сохранения", "error");
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const openAbStats = async () => {
+    setShowAbModal(true);
+    setAbLoading(true);
+    try {
+      const res = await api.getAbStats();
+      setAbStyles(res.styles || []);
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : "Ошибка загрузки A/B статистики", "error");
+    } finally {
+      setAbLoading(false);
+    }
+  };
 
   const loadDialogs = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -255,13 +328,29 @@ export default function InboxView({
           </span>
         </div>
 
-        <button
-          onClick={() => loadDialogs()}
-          className="btn-ghost !px-3 !py-1.5 text-xs text-[#9CA3AF] hover:text-[#F3F4F6]"
-        >
-          <RefreshCw size={13} />
-          Обновить
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={openAbStats}
+            className="btn-ghost !px-2.5 !py-1.5 text-xs text-[#9CA3AF] hover:text-[#F3F4F6]"
+          >
+            <BarChart3 size={13} />
+            A/B стили
+          </button>
+          <button
+            onClick={openAiSettings}
+            className="btn-ghost !px-2.5 !py-1.5 text-xs text-[#9CA3AF] hover:text-[#F3F4F6]"
+          >
+            <Settings size={13} />
+            Настройки ИИ
+          </button>
+          <button
+            onClick={() => loadDialogs()}
+            className="btn-ghost !px-3 !py-1.5 text-xs text-[#9CA3AF] hover:text-[#F3F4F6]"
+          >
+            <RefreshCw size={13} />
+            Обновить
+          </button>
+        </div>
       </div>
 
       {/* Main Split Layout: Dialogs List + Chat View */}
@@ -556,6 +645,180 @@ export default function InboxView({
           )}
         </div>
       </div>
+
+      {/* AI Settings Modal */}
+      {showSettingsModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="glass-panel w-full max-w-md p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Settings size={16} className="text-zinc-300" />
+                <h2 className="text-sm font-semibold text-zinc-100">Настройки ИИ-менеджера</h2>
+              </div>
+              <button
+                onClick={() => setShowSettingsModal(false)}
+                className="icon-btn !h-7 !w-7"
+              >
+                <X size={14} />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="label block mb-1">Мин. задержка демо (сек)</label>
+                  <input
+                    type="number"
+                    min={5}
+                    max={900}
+                    value={aiSettings.demo_delay_min}
+                    onChange={(e) =>
+                      setAiSettings((s) => ({ ...s, demo_delay_min: Number(e.target.value) || 5 }))
+                    }
+                    className="input"
+                  />
+                </div>
+                <div>
+                  <label className="label block mb-1">Макс. задержка демо (сек)</label>
+                  <input
+                    type="number"
+                    min={5}
+                    max={1800}
+                    value={aiSettings.demo_delay_max}
+                    onChange={(e) =>
+                      setAiSettings((s) => ({ ...s, demo_delay_max: Number(e.target.value) || 60 }))
+                    }
+                    className="input"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="label block mb-1">Тон общения</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: "friendly", label: "Дружелюбный" },
+                    { id: "expert", label: "Экспертный" },
+                    { id: "short", label: "Короткий" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() =>
+                        setAiSettings((s) => ({
+                          ...s,
+                          tone: opt.id as "friendly" | "expert" | "short",
+                        }))
+                      }
+                      className={`chip justify-center py-1.5 ${
+                        aiSettings.tone === opt.id ? "chip-active" : ""
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="label block mb-1">Ссылка на портфолио</label>
+                <input
+                  type="text"
+                  value={aiSettings.portfolio_url}
+                  onChange={(e) => setAiSettings((s) => ({ ...s, portfolio_url: e.target.value }))}
+                  placeholder="https://t.me/..."
+                  className="input"
+                />
+              </div>
+
+              <div>
+                <label className="label block mb-1">Стоп-слова (через запятую)</label>
+                <input
+                  type="text"
+                  value={stopWordsInput}
+                  onChange={(e) => setStopWordsInput(e.target.value)}
+                  placeholder="спам, жалоба, не пишите"
+                  className="input"
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-zinc-300">Эффект «печатает...» перед отправкой</span>
+                <Switch
+                  checked={aiSettings.typing_enabled}
+                  onChange={(val) => setAiSettings((s) => ({ ...s, typing_enabled: val }))}
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                onClick={() => setShowSettingsModal(false)}
+                className="btn-ghost"
+              >
+                Отмена
+              </button>
+              <button
+                onClick={saveAiSettings}
+                disabled={savingSettings}
+                className="btn-primary"
+              >
+                {savingSettings ? <Spinner size={13} /> : "Сохранить"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* A/B Styles Analytics Modal */}
+      {showAbModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="glass-panel w-full max-w-lg p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <BarChart3 size={16} className="text-zinc-300" />
+                <h2 className="text-sm font-semibold text-zinc-100">A/B статистика стилей демо</h2>
+              </div>
+              <button
+                onClick={() => setShowAbModal(false)}
+                className="icon-btn !h-7 !w-7"
+              >
+                <X size={14} />
+              </button>
+            </div>
+
+            {abLoading ? (
+              <div className="py-8 flex justify-center">
+                <Spinner size={18} />
+              </div>
+            ) : abStyles.length === 0 ? (
+              <p className="text-xs text-zinc-400 py-6 text-center">Пока недостаточно данных по демо.</p>
+            ) : (
+              <div className="max-h-80 overflow-y-auto divide-y divide-white/[0.06] text-xs">
+                {abStyles.map((item) => (
+                  <div key={item.style} className="py-2.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-medium text-zinc-200 truncate">{item.style}</div>
+                      <div className="text-[11px] text-zinc-400 font-mono tabular-nums">
+                        Демо: {item.demos} · Просмотров: {item.views}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0 font-mono tabular-nums">
+                      <span className="pill-metric">Open {item.open_rate}%</span>
+                      <span className="pill-metric">Reply {item.reply_rate}%</span>
+                      {item.deals > 0 && (
+                        <span className="pill-metric text-emerald-300 border-emerald-500/20">
+                          Deal {item.deals}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

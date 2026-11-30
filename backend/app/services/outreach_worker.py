@@ -599,25 +599,49 @@ class OutreachWorker:
                         f"{company_info}\n\n"
                         f"📩 <b>Сообщение:</b>\n{html.escape(text_body[:1500])}"
                     )
-                    await lead_notifier.send_admin_text(alert)
+
+                    dlg_id_for_btn: str | None = None
+                    ol_id_for_btn: str | None = None
+                    has_active_ai_dialog = False
+                    async with SessionLocal() as db:
+                        if sender_id or username:
+                            dlg_conds = []
+                            if sender_id:
+                                dlg_conds.append(Dialog.peer_id == str(sender_id))
+                            if username:
+                                dlg_conds.append(Dialog.peer_username == username)
+                            dlg_row = await db.scalar(select(Dialog).where(or_(*dlg_conds)).order_by(Dialog.last_message_at.desc()))
+                            if dlg_row:
+                                dlg_id_for_btn = dlg_row.id
+                                has_active_ai_dialog = bool(dlg_row.ai_auto_reply_enabled and dlg_row.status == "ai_handling")
+
+                            ol_conds = []
+                            if sender_id:
+                                ol_conds.append(OutreachLead.tg_user_id == int(sender_id))
+                            if username:
+                                ol_conds.append(OutreachLead.tg_username == username)
+                            ol_row = await db.scalar(select(OutreachLead).where(or_(*ol_conds)))
+                            if ol_row:
+                                ol_id_for_btn = ol_row.id
+
+                    inline_rows: list[list[dict[str, str]]] = []
+                    if dlg_id_for_btn:
+                        inline_rows.append([
+                            {"text": "📤 Отправить демо", "callback_data": f"dlg_send_demo:{dlg_id_for_btn}"},
+                            {"text": "🤖 Вкл. ИИ", "callback_data": f"dlg_ai_on:{dlg_id_for_btn}"},
+                            {"text": "✋ Вручную", "callback_data": f"dlg_manual:{dlg_id_for_btn}"},
+                        ])
+                    elif ol_id_for_btn:
+                        inline_rows.append([
+                            {"text": "📤 Отправить демо", "callback_data": f"ol_send_demo:{ol_id_for_btn}"},
+                        ])
+
+                    reply_markup = {"inline_keyboard": inline_rows} if inline_rows else None
+                    await lead_notifier.send_admin_text(alert, reply_markup=reply_markup)
 
                     # If the lead asks to see a demo and Inbox AI auto-reply is not already handling this peer,
                     # schedule a delayed human-like demo response automatically.
                     if sender_id and inbox_service.is_demo_request(text_body):
-                        has_active_ai_dialog = False
-                        async with SessionLocal() as db:
-                            dlg_conds = [Dialog.peer_id == str(sender_id)]
-                            if username:
-                                dlg_conds.append(Dialog.peer_username == username)
-                            active_dlg = await db.scalar(
-                                select(Dialog).where(
-                                    or_(*dlg_conds),
-                                    Dialog.ai_auto_reply_enabled.is_(True),
-                                    Dialog.status == "ai_handling",
-                                )
-                            )
-                            has_active_ai_dialog = active_dlg is not None
-
                         if not has_active_ai_dialog and int(sender_id) not in self._pending_demo_peers:
                             asyncio.create_task(
                                 self._send_delayed_outreach_demo(
@@ -638,7 +662,7 @@ class OutreachWorker:
         peer_entity: Any,
         sender_id: int,
     ) -> None:
-        """Wait a random human-like delay and send the lead's demo URL if they requested it."""
+        """Wait a random human-like delay (persisted in DB) and send the lead's demo URL."""
         from app.services.inbox_service import inbox_service
         from app.services.lead_notifier import lead_notifier
 
@@ -646,7 +670,18 @@ class OutreachWorker:
             return
         self._pending_demo_peers.add(sender_id)
         try:
-            delay = inbox_service.get_demo_delay_seconds()
+            async with SessionLocal() as db:
+                ai_settings = await inbox_service.get_ai_settings(db)
+                delay = inbox_service.get_demo_delay_seconds(ai_settings)
+                row = await db.scalar(
+                    select(OutreachLead).where(OutreachLead.tg_user_id == sender_id)
+                )
+                if not row:
+                    return
+                row.scheduled_demo_at = utcnow() + timedelta(seconds=delay)
+                db.add(row)
+                await db.commit()
+
             logger.info(
                 "Outreach lead peer=%s requested demo — waiting %.1fs before sending",
                 sender_id,
@@ -658,42 +693,104 @@ class OutreachWorker:
                 row = await db.scalar(
                     select(OutreachLead).where(OutreachLead.tg_user_id == sender_id)
                 )
-                if not row:
+                if not row or row.scheduled_demo_at is None:
                     return
-
-                demo_url = row.demo_url
-                if not demo_url and row.demo_id:
-                    from app.services.demos import public_demo_url
-                    demo_obj = await db.get(DemoSite, row.demo_id)
-                    if demo_obj:
-                        demo_url = public_demo_url(demo_obj.slug or demo_obj.id)
-                if not demo_url:
-                    _lead_row, built_url, _pitch, _skip = await self._prepare_demo(
-                        db, row, client=client, peer_entity=peer_entity
-                    )
-                    demo_url = built_url
-
-                if not demo_url:
-                    return
-
-                company = row.company_name or "вашего проекта"
-
-            reply_text = (
-                f"Вот ссылка на персональный демо-концепт сайта для «{company}»:\n"
-                f"{demo_url}\n\n"
-                "Посмотрите при случае — если формат подойдёт, можно докрутить под ваш прайс и привязать к домену."
-            )
-            await client.send_message(peer_entity, reply_text, link_preview=False)
-            logger.info("Sent delayed outreach demo to peer=%s after %.1fs", sender_id, delay)
-            await lead_notifier.send_admin_text(
-                f"🤖 <b>Авто-ответ с демо отправлен</b> (через {int(delay)} сек)\n"
-                f"🏢 <b>Компания:</b> {html.escape(company)}\n"
-                f"🔗 <b>Демо:</b> {html.escape(demo_url)}"
-            )
+                await self._dispatch_outreach_demo_row(db, row, client=client, peer_entity=peer_entity, delay=delay)
         except Exception as exc:
             logger.warning("Delayed outreach demo send failed for peer=%s: %s", sender_id, exc)
         finally:
             self._pending_demo_peers.discard(sender_id)
+
+    async def _dispatch_outreach_demo_row(
+        self,
+        db: AsyncSession,
+        row: OutreachLead,
+        client: Any = None,
+        peer_entity: Any = None,
+        delay: float = 0.0,
+    ) -> bool:
+        from app.services.inbox_service import inbox_service
+        from app.services.lead_notifier import lead_notifier
+
+        ai_settings = await inbox_service.get_ai_settings(db)
+        if client is None:
+            client = await self._get_userbot_client()
+        if client is None:
+            return False
+
+        if peer_entity is None:
+            target = row.tg_username or row.tg_user_id
+            if not target:
+                row.scheduled_demo_at = None
+                await db.commit()
+                return False
+            peer_entity = await client.get_entity(target)
+
+        demo_url = row.demo_url
+        if not demo_url and row.demo_id:
+            from app.services.demos import public_demo_url
+            demo_obj = await db.get(DemoSite, row.demo_id)
+            if demo_obj:
+                demo_url = public_demo_url(demo_obj.slug or demo_obj.id)
+        if not demo_url:
+            _lead_row, built_url, _pitch, _skip = await self._prepare_demo(
+                db, row, client=client, peer_entity=peer_entity
+            )
+            demo_url = built_url
+
+        if not demo_url:
+            row.scheduled_demo_at = None
+            await db.commit()
+            return False
+
+        company = row.company_name or "вашего проекта"
+        reply_text = (
+            f"Вот ссылка на персональный демо-концепт сайта для «{company}»:\n"
+            f"{demo_url}\n\n"
+            "Посмотрите при случае — если формат подойдёт, можно докрутить под ваш прайс и привязать к домену."
+        )
+        if ai_settings.get("typing_enabled", True) and hasattr(client, "action"):
+            try:
+                async with client.action(peer_entity, "typing"):
+                    await asyncio.sleep(random.uniform(2.5, 4.8))
+            except Exception:
+                pass
+        await client.send_message(peer_entity, reply_text, link_preview=False)
+        row.scheduled_demo_at = None
+        db.add(row)
+        await db.commit()
+        logger.info("Sent delayed outreach demo to peer=%s (delay=%.1fs)", row.tg_user_id, delay)
+        await lead_notifier.send_admin_text(
+            f"🤖 <b>Авто-ответ с демо отправлен</b>" + (f" (через {int(delay)} сек)" if delay else "") + "\n"
+            f"🏢 <b>Компания:</b> {html.escape(company)}\n"
+            f"🔗 <b>Демо:</b> {html.escape(demo_url)}"
+        )
+        return True
+
+    async def process_due_outreach_demos(self) -> int:
+        """Pick up any persisted OutreachLead demo replies due after restart."""
+        processed = 0
+        now = utcnow()
+        async with SessionLocal() as db:
+            due_rows = (
+                await db.execute(
+                    select(OutreachLead).where(
+                        OutreachLead.scheduled_demo_at.is_not(None),
+                        OutreachLead.scheduled_demo_at <= now,
+                    )
+                )
+            ).scalars().all()
+            for row in due_rows:
+                if row.tg_user_id and int(row.tg_user_id) in self._pending_demo_peers:
+                    continue
+                try:
+                    if await self._dispatch_outreach_demo_row(db, row):
+                        processed += 1
+                except Exception as exc:
+                    logger.warning("Scheduled outreach demo recovery failed for %s: %s", row.id, exc)
+                    row.scheduled_demo_at = None
+                    await db.commit()
+        return processed
 
     # ── Pipeline Step 2: Replenish Queue ──────────────────────────────────────
 
@@ -1989,7 +2086,7 @@ class OutreachWorker:
             ref_time = item.opened_at or sent_at
             if ref_time.tzinfo is None:
                 ref_time = ref_time.replace(tzinfo=timezone.utc)
-            if cur - ref_time < timedelta(hours=24):
+            if cur - ref_time < timedelta(minutes=20):
                 return None
             text = (
                 f"Добрый день! Видел, что заглянули на демо-концепт для «{item.company_name}». "

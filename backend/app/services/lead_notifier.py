@@ -356,19 +356,27 @@ class LeadNotifier:
         text = "\n".join(lines)
 
         url = self._get_api_url("sendMessage")
+        reply_markup: dict[str, Any] | None = None
+        if demo_url:
+            buttons: list[list[dict[str, Any]]] = [
+                [{"text": "🔗 Посмотреть демо", "url": demo_url}],
+                [{"text": "📱 Открыть Mini App", "web_app": {"url": WEB_APP_URL}}],
+            ]
+            reply_markup = {"inline_keyboard": buttons}
+
         sent_count = 0
         async with httpx.AsyncClient(timeout=10.0) as client:
             for chat_id in recipients:
                 try:
-                    resp = await client.post(
-                        url,
-                        json={
-                            "chat_id": chat_id,
-                            "text": text,
-                            "parse_mode": "HTML",
-                            "disable_web_page_preview": True,
-                        },
-                    )
+                    payload: dict[str, Any] = {
+                        "chat_id": chat_id,
+                        "text": text,
+                        "parse_mode": "HTML",
+                        "disable_web_page_preview": True,
+                    }
+                    if reply_markup:
+                        payload["reply_markup"] = reply_markup
+                    resp = await client.post(url, json=payload)
                     if resp.status_code == 200:
                         sent_count += 1
                 except Exception as exc:

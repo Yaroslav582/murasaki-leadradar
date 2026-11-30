@@ -133,3 +133,34 @@ async def test_delayed_demo_cancelled_if_switched_to_manual_during_wait():
     ):
         await svc.handle_incoming_auto_reply("dlg-demo-cancel", "Скиньте демо")
         mock_gen.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_ai_settings_and_ab_stats_api(client):
+    res = await client.get("/api/dialogs/ai-settings")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["demo_delay_min"] == 45
+    assert data["typing_enabled"] is True
+
+    upd = await client.put(
+        "/api/dialogs/ai-settings",
+        json={
+            "demo_delay_min": 60,
+            "demo_delay_max": 240,
+            "tone": "expert",
+            "stop_words": ["жалоба", "спам"],
+            "typing_enabled": False,
+        },
+    )
+    assert upd.status_code == 200
+    u_data = upd.json()
+    assert u_data["demo_delay_min"] == 60
+    assert u_data["demo_delay_max"] == 240
+    assert u_data["tone"] == "expert"
+    assert "жалоба" in u_data["stop_words"]
+    assert u_data["typing_enabled"] is False
+
+    ab = await client.get("/api/meta/ab-stats")
+    assert ab.status_code == 200
+    assert "styles" in ab.json()

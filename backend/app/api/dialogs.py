@@ -27,6 +27,28 @@ class DialogUpdate(BaseModel):
     ai_auto_reply_enabled: Optional[bool] = None
 
 
+class AiSettingsUpdate(BaseModel):
+    demo_delay_min: Optional[int] = None
+    demo_delay_max: Optional[int] = None
+    tone: Optional[str] = None
+    stop_words: Optional[list[str]] = None
+    portfolio_url: Optional[str] = None
+    typing_enabled: Optional[bool] = None
+
+
+@router.get("/dialogs/ai-settings")
+async def get_ai_settings(session: AsyncSession = Depends(get_session)) -> dict[str, Any]:
+    return await inbox_service.get_ai_settings(session)
+
+
+@router.put("/dialogs/ai-settings")
+async def update_ai_settings(
+    payload: AiSettingsUpdate,
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    return await inbox_service.save_ai_settings(session, payload.model_dump(exclude_none=True))
+
+
 @router.get("/dialogs")
 async def list_dialogs(
     account_id: Optional[str] = None,
