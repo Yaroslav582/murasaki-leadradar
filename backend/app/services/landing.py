@@ -42,12 +42,17 @@ def format_tel_href(phone: str | None) -> str:
 MURASAKI_BADGE_SNIPPET = """
 <!-- Concept preview bar -->
 <div class="fixed bottom-3 inset-x-3 z-50 mx-auto max-w-md pointer-events-none">
-  <div class="pointer-events-auto flex items-center justify-between gap-2 rounded-lg border border-black/10 bg-white/95 px-3 py-1.5 shadow-md backdrop-blur-sm">
-    <p class="truncate text-[11px] font-medium text-slate-600">
-      Макет для {business_name}
-    </p>
-    <a href="https://t.me/Murasaki_website" target="_blank" rel="noopener" class="shrink-0 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-slate-800">
-      Обсудить запуск
+  <div class="pointer-events-auto flex items-center justify-between gap-2.5 rounded-xl border border-white/15 bg-zinc-950/88 px-3.5 py-2 text-zinc-100 shadow-2xl backdrop-blur-xl">
+    <div class="min-w-0">
+      <p class="truncate text-[11px] font-semibold text-white">
+        Прототип для {business_name}
+      </p>
+      <p class="truncate text-[10px] text-zinc-400">
+        Запуск на вашем домене за 24 часа
+      </p>
+    </div>
+    <a href="https://t.me/Murasaki_website?text={claim_text}" target="_blank" rel="noopener" class="shrink-0 rounded-lg bg-white px-3 py-1.5 text-[11px] font-bold text-zinc-950 shadow-sm transition hover:bg-zinc-200">
+      Забрать сайт
     </a>
   </div>
 </div>
@@ -60,7 +65,13 @@ def inject_murasaki_badge(html_text: str, business_name: str = "") -> str:
         return html_text
     if "Murasaki_website" in html_text:
         return html_text
-    badge = MURASAKI_BADGE_SNIPPET.replace("{business_name}", html.escape(business_name or "бизнеса"))
+    safe_name = html.escape(business_name or "бизнеса")
+    claim_text = quote(f"Здравствуйте! Хочу забрать и запустить этот сайт для «{business_name or 'моего бизнеса'}».")
+    badge = (
+        MURASAKI_BADGE_SNIPPET
+        .replace("{business_name}", safe_name)
+        .replace("{claim_text}", claim_text)
+    )
     body_idx = html_text.lower().rfind("</body>")
     if body_idx != -1:
         return html_text[:body_idx] + badge + "\n" + html_text[body_idx:]
@@ -1529,6 +1540,17 @@ def render_jinja_demo(
         caption = work_captions_map.get(url) or "Работа мастера"
         work_cards.append({"url": url, "caption": caption})
 
+    lat = business_dict.get("latitude")
+    lon = business_dict.get("longitude")
+    map_embed_url = ""
+    if lat is not None and lon is not None:
+        try:
+            f_lat = float(lat)
+            f_lon = float(lon)
+            map_embed_url = f"https://yandex.ru/map-widget/v1/?ll={f_lon},{f_lat}&z=16&pt={f_lon},{f_lat},pm2rdm"
+        except (TypeError, ValueError):
+            map_embed_url = ""
+
     tmpl = jinja_env.get_template("_master_9sections.html")
     rendered = tmpl.render(
         business=safe_business,
@@ -1547,6 +1569,7 @@ def render_jinja_demo(
         telegram_url=telegram_url,
         primary_cta_href=primary_cta,
         map_url=business_dict.get("yandex_map_url") or f"https://yandex.ru/maps/?text={quote(business_dict.get('name', '') + ' ' + city)}",
+        map_embed_url=map_embed_url,
         city_in=city_in,
     )
     rendered = inject_seo_and_head(rendered, safe_business, safe_content, effective_hero, public_url)

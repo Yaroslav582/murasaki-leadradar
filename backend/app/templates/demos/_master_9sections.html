@@ -63,9 +63,16 @@
 <header class="sticky top-0 z-40 border-b backdrop-blur-md" style="background-color: {{ style.nav_bg }}; border-color: var(--border);">
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
     <a href="#" class="flex items-center gap-2.5 min-w-0">
+      {% if business.logo_url %}
+      <img src="{{ business.logo_url }}" alt="{{ business.name }}" class="h-8 w-8 shrink-0 rounded-lg object-cover border" style="border-color: var(--border);" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold" style="background-color: var(--accent); color: var(--accent-fg);">
+        {{ (business.name or 'Б')[:1] | upper }}
+      </span>
+      {% else %}
       <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold" style="background-color: var(--accent); color: var(--accent-fg);">
         {{ (business.name or 'Б')[:1] | upper }}
       </span>
+      {% endif %}
       <span class="truncate font-heading text-base font-bold tracking-tight">{{ business.name }}</span>
     </a>
 
@@ -148,8 +155,8 @@
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
     <div class="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
       {% for fact in content.facts[:4] %}
-      <div class="rounded-2xl border p-5 sm:p-6" style="background-color: var(--card); border-color: var(--border);">
-        <p class="font-heading text-2xl font-bold tracking-tight sm:text-3xl" style="color: var(--accent);">{{ fact.value }}</p>
+      <div class="rounded-2xl border p-5 sm:p-6 transition hover:-translate-y-0.5" style="background-color: var(--card); border-color: var(--border);">
+        <p class="fact-value font-heading text-2xl font-bold tracking-tight sm:text-3xl" data-raw="{{ fact.value }}" style="color: var(--accent);">{{ fact.value }}</p>
         <p class="mt-1.5 text-xs sm:text-sm font-medium" style="color: var(--subtext);">{{ fact.label }}</p>
       </div>
       {% endfor %}
@@ -171,8 +178,8 @@
     <div class="no-scrollbar mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
       {% for item in work_cards %}
       <div class="w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl border sm:w-[44%] lg:w-[31%]" style="background-color: var(--card); border-color: var(--border);">
-        <div class="aspect-[4/3] overflow-hidden">
-          <img src="{{ item.url }}" alt="{{ item.caption }}" class="h-full w-full object-cover transition duration-500 hover:scale-105" loading="lazy" onerror="this.onerror=null; {% if fallback_work_image %}this.src='{{ fallback_work_image or hero_image }}';{% else %}this.style.display='none';{% endif %}">
+        <div class="aspect-[4/3] overflow-hidden cursor-zoom-in">
+          <img src="{{ item.url }}" alt="{{ item.caption }}" onclick="openLightbox(this.src, this.alt)" class="h-full w-full object-cover transition duration-500 hover:scale-105" loading="lazy" onerror="this.onerror=null; {% if fallback_work_image %}this.src='{{ fallback_work_image or hero_image }}';{% else %}this.style.display='none';{% endif %}">
         </div>
         <div class="p-4">
           <p class="text-sm font-semibold">{{ item.caption }}</p>
@@ -192,8 +199,8 @@
     <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:grid-rows-2">
       {% set interior_count = interior_photos[:5]|length %}
       {% for photo in interior_photos[:5] %}
-      <div class="overflow-hidden rounded-2xl border {% if interior_count == 1 %}col-span-2 row-span-2 md:col-span-4 aspect-[16/9]{% elif interior_count == 2 %}col-span-1 md:col-span-2 row-span-2 aspect-[4/3]{% elif interior_count == 3 %}{% if loop.first %}col-span-2 row-span-2 aspect-[4/3] md:aspect-auto{% else %}col-span-1 md:col-span-2 aspect-[16/9] md:aspect-auto{% endif %}{% else %}{% if loop.first %}col-span-2 row-span-2 aspect-[4/3] md:aspect-auto{% else %}aspect-[4/3]{% endif %}{% endif %}" style="border-color: var(--border); background-color: var(--card);">
-        <img src="{{ photo }}" alt="{{ business.name }} — интерьер {{ loop.index }}" class="h-full w-full object-cover transition duration-500 hover:scale-105" loading="lazy" onerror="this.onerror=null; {% if fallback_interior_image %}this.src='{{ fallback_interior_image or hero_image }}';{% else %}this.style.display='none';{% endif %}">
+      <div class="overflow-hidden rounded-2xl border cursor-zoom-in {% if interior_count == 1 %}col-span-2 row-span-2 md:col-span-4 aspect-[16/9]{% elif interior_count == 2 %}col-span-1 md:col-span-2 row-span-2 aspect-[4/3]{% elif interior_count == 3 %}{% if loop.first %}col-span-2 row-span-2 aspect-[4/3] md:aspect-auto{% else %}col-span-1 md:col-span-2 aspect-[16/9] md:aspect-auto{% endif %}{% else %}{% if loop.first %}col-span-2 row-span-2 aspect-[4/3] md:aspect-auto{% else %}aspect-[4/3]{% endif %}{% endif %}" style="border-color: var(--border); background-color: var(--card);">
+        <img src="{{ photo }}" alt="{{ business.name }} — интерьер {{ loop.index }}" onclick="openLightbox(this.src, this.alt)" class="h-full w-full object-cover transition duration-500 hover:scale-105" loading="lazy" onerror="this.onerror=null; {% if fallback_interior_image %}this.src='{{ fallback_interior_image or hero_image }}';{% else %}this.style.display='none';{% endif %}">
       </div>
       {% endfor %}
     </div>
@@ -363,26 +370,43 @@
       </div>
     </div>
 
-    <div class="rounded-2xl border p-6 space-y-4" style="background-color: var(--card); border-color: var(--border);">
-      <h3 class="text-lg font-bold">Быстрая запись через мессенджер</h3>
-      <p class="text-sm leading-relaxed" style="color: var(--subtext);">
-        Выберите нужную услугу и удобный день — заявка автоматически откроется в WhatsApp или Telegram, без звонков и ожидания на линии.
-      </p>
-      <div class="flex flex-wrap gap-3">
-        {% if whatsapp_url %}
-        <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-500">
-          Написать в WhatsApp
-        </a>
-        {% endif %}
-        {% if telegram_url %}
-        <a href="{{ telegram_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-sky-500">
-          Написать в Telegram
-        </a>
-        {% endif %}
+    <div class="space-y-4">
+      <div class="rounded-2xl border p-6 space-y-4" style="background-color: var(--card); border-color: var(--border);">
+        <h3 class="text-lg font-bold">Быстрая запись через мессенджер</h3>
+        <p class="text-sm leading-relaxed" style="color: var(--subtext);">
+          Выберите нужную услугу и удобный день — заявка автоматически откроется в WhatsApp или Telegram, без звонков и ожидания на линии.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          {% if whatsapp_url %}
+          <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-500">
+            Написать в WhatsApp
+          </a>
+          {% endif %}
+          {% if telegram_url %}
+          <a href="{{ telegram_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-sky-500">
+            Написать в Telegram
+          </a>
+          {% endif %}
+        </div>
       </div>
+
+      {% if map_embed_url %}
+      <div class="overflow-hidden rounded-2xl border h-56 shadow-sm" style="border-color: var(--border); background-color: var(--card);">
+        <iframe src="{{ map_embed_url }}" title="Карта проезда {{ business.name }}" class="h-full w-full border-0" loading="lazy"></iframe>
+      </div>
+      {% endif %}
     </div>
   </div>
 </footer>
+
+<!-- PHOTO LIGHTBOX MODAL -->
+<div id="photo-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4 backdrop-blur-md">
+  <button type="button" onclick="closeLightbox()" class="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white text-lg cursor-pointer hover:bg-white/15">✕</button>
+  <div class="max-w-4xl w-full flex flex-col items-center gap-3">
+    <img id="lightbox-img" src="" alt="" class="max-h-[82vh] w-auto rounded-2xl object-contain shadow-2xl" />
+    <p id="lightbox-caption" class="text-xs text-zinc-300 text-center"></p>
+  </div>
+</div>
 
 <!-- BOOKING 2-STEP MODAL -->
 <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
@@ -557,6 +581,59 @@
     });
   }
   updateBookingLinks();
+
+  // 5. Photo lightbox
+  const lightbox = document.getElementById('photo-lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxCap = document.getElementById('lightbox-caption');
+
+  window.openLightbox = function(src, caption) {
+    if (!lightbox || !lightboxImg) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = caption || '';
+    if (lightboxCap) lightboxCap.textContent = caption || '';
+    lightbox.classList.remove('hidden');
+    lightbox.classList.add('flex');
+  };
+
+  window.closeLightbox = function() {
+    if (!lightbox) return;
+    lightbox.classList.add('hidden');
+    lightbox.classList.remove('flex');
+  };
+
+  if (lightbox) {
+    lightbox.addEventListener('click', function(e) {
+      if (e.target === lightbox) window.closeLightbox();
+    });
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      window.closeLightbox();
+      window.closeBookingModal();
+    }
+  });
+
+  // 6. Smooth fact counter animation
+  document.querySelectorAll('.fact-value').forEach(function(el) {
+    const raw = (el.getAttribute('data-raw') || '').trim();
+    const match = raw.match(/^(\d+(?:[.,]\d+)?)(.*)$/);
+    if (!match) return;
+    const target = parseFloat(match[1].replace(',', '.'));
+    const suffix = match[2] || '';
+    const isFloat = match[1].indexOf('.') !== -1 || match[1].indexOf(',') !== -1;
+    if (!isFinite(target) || target <= 0) return;
+    const start = performance.now();
+    const duration = 700;
+    function tick(now) {
+      const p = Math.min(1, (now - start) / duration);
+      const val = target * (1 - Math.pow(1 - p, 3));
+      el.textContent = (isFloat ? val.toFixed(1) : Math.round(val)) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = raw;
+    }
+    requestAnimationFrame(tick);
+  });
 })();
 </script>
 </body>

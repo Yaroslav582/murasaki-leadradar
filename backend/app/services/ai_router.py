@@ -903,13 +903,28 @@ async def generate_demo_json(
         "}"
     )
 
+    reviews_excerpt = ""
+    if yandex_reviews:
+        snippets = [
+            f"- {str(r.get('text') or '')[:140]}"
+            for r in yandex_reviews[:4]
+            if str(r.get("text") or "").strip()
+        ]
+        if snippets:
+            reviews_excerpt = "Реальные отзывы клиентов (используй факты и плюсы из них в заголовках/УТП, но не выдумывай новые):\n" + "\n".join(snippets) + "\n\n"
+
+    hours_list = lead_dict.get("opening_hours") or []
+    hours_str = ", ".join(str(h) for h in hours_list[:2]) if hours_list else ""
+
     user_prompt = (
         f"Компания: «{name}»\n"
         f"Сфера бизнеса: {category}\n"
         f"Город: {city}\n"
         f"Адрес: {address or 'Центр города'}\n"
-        f"Рейтинг: {rating}★ ({reviews_count} отзывов на картах)\n\n"
-        f"Выбранный стиль сайта (DESIGN.md): {effective_style}\n\n"
+        + (f"График работы: {hours_str}\n" if hours_str else "")
+        + f"Рейтинг: {rating}★ ({reviews_count} отзывов на картах)\n\n"
+        + reviews_excerpt
+        + f"Выбранный стиль сайта (DESIGN.md): {effective_style}\n\n"
         "Сгенерируй продающий JSON для лендинга:"
     )
 
