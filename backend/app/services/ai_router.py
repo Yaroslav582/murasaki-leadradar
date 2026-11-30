@@ -279,6 +279,13 @@ def get_text_models_chain() -> list[tuple[str, str]]:
     return chain if chain else parse_model_chain(DEFAULT_TEXT_MODELS_CHAIN)
 
 
+_DEAD_OPENROUTER_VISION_MODELS = {
+    "nvidia/nemotron-3.5-super-vl:free",
+    "inclusionai/ling-3.2-flash:free",
+    "thinkingmachines/inkling-2-small:free",
+}
+
+
 def get_vision_models_chain() -> list[tuple[str, str]]:
     """Returns the parsed ordered list of multimodal vision models from VISION_MODELS_CHAIN in .env."""
     raw = (
@@ -286,7 +293,11 @@ def get_vision_models_chain() -> list[tuple[str, str]]:
         or os.getenv("VISION_MODELS_CHAIN")
         or DEFAULT_VISION_MODELS_CHAIN
     )
-    chain = parse_model_chain(raw)
+    chain = [
+        (prov, model)
+        for prov, model in parse_model_chain(raw)
+        if not (prov == "openrouter" and model in _DEAD_OPENROUTER_VISION_MODELS)
+    ]
     return chain if chain else parse_model_chain(DEFAULT_VISION_MODELS_CHAIN)
 
 

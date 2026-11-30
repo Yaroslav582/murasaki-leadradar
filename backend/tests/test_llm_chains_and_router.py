@@ -46,14 +46,11 @@ def test_chain_parsing_and_order() -> None:
     assert text_chain == expected_text
 
     vision_chain = get_vision_models_chain()
-    assert len(vision_chain) == 5
+    assert len(vision_chain) == 2
 
     expected_vision = [
-        ("openrouter", "nvidia/nemotron-3.5-super-vl:free"),
-        ("openrouter", "inclusionai/ling-3.2-flash:free"),
-        ("openrouter", "thinkingmachines/inkling-2-small:free"),
-        ("gemini", "gemini-3.5-flash-lite"),
         ("gemini", "gemini-3.8-flash"),
+        ("gemini", "gemini-3.5-flash-lite"),
     ]
     assert vision_chain == expected_vision
 
@@ -185,5 +182,5 @@ def test_router_stats_endpoint() -> None:
     assert "text_models_chain" in stats
     assert "vision_models_chain" in stats
     assert len(stats["text_models_chain"]) == 12
-    assert len(stats["vision_models_chain"]) == 5
+    assert len(stats["vision_models_chain"]) == 2
 

@@ -44,11 +44,8 @@ DEFAULT_TEXT_MODELS_CHAIN = (
 )
 
 DEFAULT_VISION_MODELS_CHAIN = (
-    "openrouter:nvidia/nemotron-3.5-super-vl:free,"
-    "openrouter:inclusionai/ling-3.2-flash:free,"
-    "openrouter:thinkingmachines/inkling-2-small:free,"
-    "gemini:gemini-3.5-flash-lite,"
-    "gemini:gemini-3.8-flash"
+    "gemini:gemini-3.8-flash,"
+    "gemini:gemini-3.5-flash-lite"
 )
 
 
