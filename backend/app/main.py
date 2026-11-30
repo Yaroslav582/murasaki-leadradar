@@ -262,8 +262,19 @@ async def public_demo(
                 )
             )
 
+    rendered_html = demo.html
+    effective_handle = getattr(demo, "contact_handle", None)
+    if not effective_handle and getattr(demo, "owner_tg_id", None):
+        from app.models import User
+        owner_user = await session.scalar(select(User).where(User.telegram_id == demo.owner_tg_id))
+        if owner_user and owner_user.demo_contact_handle:
+            effective_handle = owner_user.demo_contact_handle
+    if effective_handle:
+        from app.services.landing import rewrite_badge_contact_handle
+        rendered_html = rewrite_badge_contact_handle(rendered_html, effective_handle)
+
     return HTMLResponse(
-        content=demo.html,
+        content=rendered_html,
         headers={"X-Robots-Tag": "noindex", "Cache-Control": "no-store"},
     )
 

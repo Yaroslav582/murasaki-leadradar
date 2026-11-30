@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,6 +12,7 @@ from app.db import get_session
 from app.models import Dialog, Message, TgAccount, utcnow
 from app.services.account_pool import account_pool
 from app.services.inbox_service import inbox_service
+from app.services.tenant import apply_owner_scope, extract_tg_user_id
 
 logger = logging.getLogger(__name__)
 
@@ -51,12 +52,27 @@ async def update_ai_settings(
 
 @router.get("/dialogs")
 async def list_dialogs(
+    request: Request,
     account_id: Optional[str] = None,
     session: AsyncSession = Depends(get_session),
 ) -> list[dict[str, Any]]:
-    stmt = select(Dialog)
+    owner_tg_id = extract_tg_user_id(request)
+    stmt = select(Dialog).outerjoin(TgAccount, Dialog.account_id == TgAccount.id)
     if account_id:
         stmt = stmt.where(Dialog.account_id == account_id)
+    if owner_tg_id is not None:
+        from app.services.tenant import is_platform_owner
+        from sqlalchemy import or_
+        if is_platform_owner(owner_tg_id):
+            stmt = stmt.where(
+                or_(
+                    Dialog.owner_tg_id == owner_tg_id,
+                    TgAccount.user_id == owner_tg_id,
+                    (Dialog.owner_tg_id.is_(None) & TgAccount.user_id.is_(None)),
+                )
+            )
+        else:
+            stmt = stmt.where(or_(Dialog.owner_tg_id == owner_tg_id, TgAccount.user_id == owner_tg_id))
     stmt = stmt.order_by(Dialog.last_message_at.desc().nullslast(), Dialog.created_at.desc())
     res = await session.execute(stmt)
     dialogs = res.scalars().all()

@@ -41,6 +41,7 @@ class Lead(Base):
     status: Mapped[str] = mapped_column(String(24), default="new", index=True)
     notes: Mapped[str | None] = mapped_column(Text)
     demo_id: Mapped[str | None] = mapped_column(String(36))
+    owner_tg_id: Mapped[int | None] = mapped_column(BigInteger, index=True, nullable=True)
     photos: Mapped[list] = mapped_column(JSON, default=list)
     yandex_reviews: Mapped[list] = mapped_column(JSON, default=list)
     logo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
@@ -66,6 +67,8 @@ class DemoSite(Base):
     published: Mapped[bool] = mapped_column(Boolean, default=True)
     style: Mapped[str | None] = mapped_column(String(64), nullable=True, default=None)
     brand_color: Mapped[str | None] = mapped_column(String(16), nullable=True, default=None)
+    owner_tg_id: Mapped[int | None] = mapped_column(BigInteger, index=True, nullable=True)
+    contact_handle: Mapped[str | None] = mapped_column(String(120), nullable=True)
     views_count: Mapped[int] = mapped_column(Integer, default=0)
     last_viewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     preview_image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
@@ -80,6 +83,7 @@ class ParseJob(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     source: Mapped[str] = mapped_column(String(40), default="demo")
+    owner_tg_id: Mapped[int | None] = mapped_column(BigInteger, index=True, nullable=True)
     status: Mapped[str] = mapped_column(String(24), default="queued", index=True)
     params: Mapped[dict] = mapped_column(JSON, default=dict)
     total_found: Mapped[int] = mapped_column(Integer, default=0)
@@ -204,6 +208,7 @@ class User(Base):
         ForeignKey("users.id", ondelete="SET NULL")
     )
     referral_code: Mapped[str | None] = mapped_column(String(32), unique=True)
+    demo_contact_handle: Mapped[str | None] = mapped_column(String(120), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -259,6 +264,7 @@ class Dialog(Base):
     account_id: Mapped[str] = mapped_column(
         ForeignKey("tg_accounts.id", ondelete="CASCADE"), index=True
     )
+    owner_tg_id: Mapped[int | None] = mapped_column(BigInteger, index=True, nullable=True)
     peer_id: Mapped[str] = mapped_column(String(120), index=True)  # telegram user/chat id
     peer_username: Mapped[str | None] = mapped_column(String(120))
     peer_name: Mapped[str | None] = mapped_column(String(255))

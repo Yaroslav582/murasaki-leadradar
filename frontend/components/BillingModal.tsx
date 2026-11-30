@@ -40,15 +40,20 @@ export default function BillingModal({
   const [loading, setLoading] = useState(true);
   const [depositing, setDepositing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [contactHandle, setContactHandle] = useState("");
+  const [savingHandle, setSavingHandle] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
     setLoading(true);
-    Promise.all([api.getBalance(), api.getTransactions(), api.getReferralInfo()])
-      .then(([bal, txs, ref]) => {
+    Promise.all([api.getBalance(), api.getTransactions(), api.getReferralInfo(), api.getProfile().catch(() => null)])
+      .then(([bal, txs, ref, prof]) => {
         setBalance(bal);
         setTransactions(txs);
         setReferral(ref);
+        if (prof && typeof prof.demo_contact_handle === "string") {
+          setContactHandle(prof.demo_contact_handle);
+        }
         if (onBalanceUpdated) onBalanceUpdated(bal.credits_balance);
       })
       .catch((err) => {
@@ -58,6 +63,27 @@ export default function BillingModal({
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  const handleSaveContactHandle = async () => {
+    setSavingHandle(true);
+    triggerHaptic("light");
+    try {
+      const res = await api.updateProfile({ demo_contact_handle: contactHandle });
+      setContactHandle(res.demo_contact_handle || "");
+      if (showToast) {
+        showToast(
+          res.demo_contact_handle
+            ? `White-label контакт сохранён: @${res.demo_contact_handle}`
+            : "Контакт сброшен на стандартный",
+          "success"
+        );
+      }
+    } catch (e) {
+      if (showToast) showToast(e instanceof Error ? e.message : "Ошибка сохранения контакта", "error");
+    } finally {
+      setSavingHandle(false);
+    }
+  };
 
   const handleDeposit = async (amount: number, method: string) => {
     setDepositing(true);
@@ -172,6 +198,34 @@ export default function BillingModal({
                 <p className="mt-1 text-xs text-[#6B7280]">
                   1 кредит ≈ 1 AI-отклик или сообщение рассылки
                 </p>
+              </div>
+
+              {/* White-label contact for Demo CTA badge */}
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-zinc-200">White-label для демо-сайтов</p>
+                  <span className="text-[11px] text-zinc-500">кнопка «Забрать сайт»</span>
+                </div>
+                <p className="text-[11px] text-zinc-400">
+                  Укажите ваш Telegram @username — клиенты на всех ваших демо-сайтах будут писать напрямую вам.
+                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={contactHandle}
+                    onChange={(e) => setContactHandle(e.target.value)}
+                    placeholder="@ваш_username"
+                    className="input !py-1.5"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSaveContactHandle}
+                    disabled={savingHandle}
+                    className="btn-secondary !py-1.5 !px-3 shrink-0"
+                  >
+                    {savingHandle ? <Spinner size={12} /> : "Сохранить"}
+                  </button>
+                </div>
               </div>
 
               {/* Deposit Packages */}

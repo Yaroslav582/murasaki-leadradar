@@ -157,7 +157,13 @@ def demo_out(demo: DemoSite) -> DemoOut:
     return data
 
 
-async def create_demo(session: AsyncSession, lead: Lead, style: str | None = None) -> DemoSite:
+async def create_demo(
+    session: AsyncSession,
+    lead: Lead,
+    style: str | None = None,
+    owner_tg_id: int | None = None,
+    contact_handle: str | None = None,
+) -> DemoSite:
     await _refresh_yandex_details(lead)
     lead_dict = lead_to_dict(lead)
 
@@ -244,6 +250,9 @@ async def create_demo(session: AsyncSession, lead: Lead, style: str | None = Non
         style_id=effective_style,
         public_url=target_public_url,
     )
+    if contact_handle:
+        from app.services.landing import rewrite_badge_contact_handle
+        html = rewrite_badge_contact_handle(html, contact_handle)
     message = await generate_outreach_message(data, target_public_url)
 
     # 4. Save to database in a fresh, isolated transaction (protects against idle connection drops)
@@ -259,6 +268,8 @@ async def create_demo(session: AsyncSession, lead: Lead, style: str | None = Non
             published=True,
             style=effective_style,
             brand_color=brand_color,
+            owner_tg_id=owner_tg_id if owner_tg_id is not None else getattr(lead, "owner_tg_id", None),
+            contact_handle=contact_handle,
         )
         db.add(demo)
         target_lead = await db.get(Lead, lead.id)

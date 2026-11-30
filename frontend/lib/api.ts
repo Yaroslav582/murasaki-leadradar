@@ -549,6 +549,15 @@ export const api = {
     return request<BillingBalance>("/api/billing/deposit", { method: "POST", body: JSON.stringify(payload) });
   },
   getReferralInfo() { return request<ReferralInfo>("/api/billing/referral"); },
+  getProfile() {
+    return request<{ user_id: string; telegram_id?: number | null; username?: string | null; demo_contact_handle: string }>("/api/billing/profile");
+  },
+  updateProfile(payload: { demo_contact_handle: string }) {
+    return request<{ user_id: string; telegram_id?: number | null; username?: string | null; demo_contact_handle: string }>("/api/billing/profile", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
 
   // Dialogs (Inbox)
   listDialogs(accountId?: string) {

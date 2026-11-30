@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import re
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,6 +24,7 @@ from app.services.billing import check_and_spend, get_or_create_user
 from app.services.demos import create_demo, demo_out, lead_to_dict, public_demo_url
 from app.services.enrichment import enrich_leads
 from app.services.landing import build_outreach, generate_outreach_message
+from app.services.tenant import apply_owner_scope, can_access_record, extract_tg_user_id
 
 logger = logging.getLogger(__name__)
 
@@ -32,12 +33,14 @@ router = APIRouter(prefix="/leads", tags=["leads"])
 
 @router.get("", response_model=LeadsPage)
 async def list_leads(
+    request: Request,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=24, ge=1, le=100),
     filters: LeadFilters = Depends(lead_filters),
     session: AsyncSession = Depends(get_session),
 ) -> LeadsPage:
-    stmt = apply_lead_filters(select(Lead), filters)
+    owner_tg_id = extract_tg_user_id(request)
+    stmt = apply_owner_scope(apply_lead_filters(select(Lead), filters), Lead.owner_tg_id, owner_tg_id)
     total = await session.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     rows = list(await session.scalars(stmt.offset((page - 1) * page_size).limit(page_size)))
     demo_ids = [r.demo_id for r in rows if getattr(r, "demo_id", None)]
@@ -88,9 +91,13 @@ async def list_leads(
 
 
 @router.get("/{lead_id}", response_model=LeadOut)
-async def get_lead(lead_id: str, session: AsyncSession = Depends(get_session)) -> LeadOut:
+async def get_lead(
+    lead_id: str,
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+) -> LeadOut:
     lead = await session.get(Lead, lead_id)
-    if lead is None:
+    if lead is None or not can_access_record(getattr(lead, "owner_tg_id", None), extract_tg_user_id(request)):
         raise HTTPException(status_code=404, detail="Лид не найден")
     try:
         out = LeadOut.model_validate(lead)
@@ -128,10 +135,11 @@ async def get_lead(lead_id: str, session: AsyncSession = Depends(get_session)) -
 async def update_lead(
     lead_id: str,
     payload: LeadUpdate,
+    request: Request,
     session: AsyncSession = Depends(get_session),
 ) -> LeadOut:
     lead = await session.get(Lead, lead_id)
-    if lead is None:
+    if lead is None or not can_access_record(getattr(lead, "owner_tg_id", None), extract_tg_user_id(request)):
         raise HTTPException(status_code=404, detail="Лид не найден")
 
     if payload.status is not None:
@@ -153,13 +161,17 @@ async def update_lead(
 @router.post("/bulk-status")
 async def bulk_status(
     payload: BulkStatusUpdate,
+    request: Request,
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     if not payload.ids:
         return {"updated": 0}
-    result = await session.execute(
-        select(Lead).where(Lead.id.in_(payload.ids))
+    stmt = apply_owner_scope(
+        select(Lead).where(Lead.id.in_(payload.ids)),
+        Lead.owner_tg_id,
+        extract_tg_user_id(request),
     )
+    result = await session.execute(stmt)
     leads = result.scalars().all()
     for lead in leads:
         lead.status = payload.status
@@ -169,9 +181,13 @@ async def bulk_status(
 
 
 @router.delete("/{lead_id}")
-async def delete_lead(lead_id: str, session: AsyncSession = Depends(get_session)) -> dict:
+async def delete_lead(
+    lead_id: str,
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+) -> dict:
     lead = await session.get(Lead, lead_id)
-    if lead is None:
+    if lead is None or not can_access_record(getattr(lead, "owner_tg_id", None), extract_tg_user_id(request)):
         raise HTTPException(status_code=404, detail="Лид не найден")
     await session.execute(delete(DemoSite).where(DemoSite.lead_id == lead_id))
     await session.delete(lead)
@@ -235,18 +251,20 @@ async def resolve_lead_telegram(
 @router.post("/{lead_id}/demo", response_model=DemoOut)
 async def generate_demo(
     lead_id: str,
+    request: Request,
     payload: DemoGenerateRequest | None = None,
     style: str | None = Query(None),
     session: AsyncSession = Depends(get_session),
 ) -> DemoOut:
+    owner_tg_id = extract_tg_user_id(request)
     lead = await session.get(Lead, lead_id)
-    if lead is None:
+    if lead is None or not can_access_record(getattr(lead, "owner_tg_id", None), owner_tg_id):
         raise HTTPException(status_code=404, detail="Лид не найден")
 
     chosen_style = (payload.style if payload and payload.style else None) or style
 
     # 1. Pre-check credits balance before running generation
-    user = await get_or_create_user(session)
+    user = await get_or_create_user(session, telegram_id=owner_tg_id)
     if user.credits_balance < settings.credits_per_demo:
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
@@ -255,7 +273,13 @@ async def generate_demo(
 
     # 2. Transactional safety: generate demo first
     try:
-        demo = await create_demo(session, lead, style=chosen_style)
+        demo = await create_demo(
+            session,
+            lead,
+            style=chosen_style,
+            owner_tg_id=owner_tg_id,
+            contact_handle=user.demo_contact_handle,
+        )
     except Exception as exc:
         logger.error("Failed to generate demo for lead %s: %s", lead_id, exc)
         raise HTTPException(

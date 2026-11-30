@@ -23,6 +23,7 @@ async def save_places(
     session: AsyncSession,
     places: list[PlaceResult],
     city: str,
+    owner_tg_id: int | None = None,
 ) -> tuple[int, int, list[Lead]]:
     created = 0
     updated = 0
@@ -31,20 +32,22 @@ async def save_places(
     for place in places:
         existing: Lead | None = None
         if place.source_id:
-            existing = await session.scalar(
-                select(Lead).where(
-                    Lead.source == place.source,
-                    Lead.source_id == place.source_id,
-                )
+            stmt = select(Lead).where(
+                Lead.source == place.source,
+                Lead.source_id == place.source_id,
             )
+            if owner_tg_id is not None:
+                stmt = stmt.where(Lead.owner_tg_id == owner_tg_id)
+            existing = await session.scalar(stmt)
         if existing is None and place.phone:
-            existing = await session.scalar(
-                select(Lead).where(
-                    Lead.source == place.source,
-                    Lead.phone == place.phone,
-                    Lead.name == place.name,
-                )
+            stmt = select(Lead).where(
+                Lead.source == place.source,
+                Lead.phone == place.phone,
+                Lead.name == place.name,
             )
+            if owner_tg_id is not None:
+                stmt = stmt.where(Lead.owner_tg_id == owner_tg_id)
+            existing = await session.scalar(stmt)
 
         if existing is not None:
             existing.name = place.name or existing.name
@@ -102,6 +105,7 @@ async def save_places(
             photos=list(place.photos or []),
             yandex_reviews=list(place.yandex_reviews or []),
             logo_url=place.logo_url,
+            owner_tg_id=owner_tg_id,
         )
         session.add(lead)
         leads.append(lead)
@@ -141,7 +145,9 @@ async def run_parse_job(job_id: str) -> None:
                 places = [place for place in places if not place.website_url]
 
             job.total_found = len(places)
-            created, updated, leads = await save_places(session, places, params.city)
+            created, updated, leads = await save_places(
+                session, places, params.city, owner_tg_id=job.owner_tg_id
+            )
             job.total_saved = created + updated
 
             if params.enrich:

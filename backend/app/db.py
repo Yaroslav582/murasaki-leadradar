@@ -164,9 +164,12 @@ async def init_db() -> None:
                 logger.warning("PostgreSQL leads migration notice for [%s]: %s", stmt.strip()[:40], exc)
 
         other_statements = [
+            "ALTER TABLE leads ADD COLUMN IF NOT EXISTS owner_tg_id BIGINT;",
+            "ALTER TABLE parse_jobs ADD COLUMN IF NOT EXISTS owner_tg_id BIGINT;",
             "ALTER TABLE users ADD COLUMN IF NOT EXISTS credits_balance INTEGER DEFAULT 50;",
             "ALTER TABLE users ADD COLUMN IF NOT EXISTS referrer_id VARCHAR(36);",
             "ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code VARCHAR(32);",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS demo_contact_handle VARCHAR(120);",
             "ALTER TABLE tg_accounts ADD COLUMN IF NOT EXISTS user_id BIGINT;",
             "ALTER TABLE tg_accounts ADD COLUMN IF NOT EXISTS session_string TEXT;",
             "ALTER TABLE tg_accounts ADD COLUMN IF NOT EXISTS warmup_preset VARCHAR(24) DEFAULT 'optimal';",
@@ -175,10 +178,13 @@ async def init_db() -> None:
             "ALTER TABLE tg_accounts ADD COLUMN IF NOT EXISTS daily_outreach_count INTEGER DEFAULT 0;",
             "ALTER TABLE tg_accounts ADD COLUMN IF NOT EXISTS daily_outreach_reset_at TIMESTAMPTZ;",
             "ALTER TABLE proxies ADD COLUMN IF NOT EXISTS user_id BIGINT;",
+            "ALTER TABLE dialogs ADD COLUMN IF NOT EXISTS owner_tg_id BIGINT;",
             "ALTER TABLE dialogs ADD COLUMN IF NOT EXISTS ai_auto_reply_enabled BOOLEAN DEFAULT FALSE;",
             "ALTER TABLE dialogs ADD COLUMN IF NOT EXISTS followup_step INTEGER DEFAULT 0;",
             "ALTER TABLE dialogs ADD COLUMN IF NOT EXISTS next_followup_at TIMESTAMPTZ;",
             "ALTER TABLE dialogs ADD COLUMN IF NOT EXISTS scheduled_demo_at TIMESTAMPTZ;",
+            "ALTER TABLE demo_sites ADD COLUMN IF NOT EXISTS owner_tg_id BIGINT;",
+            "ALTER TABLE demo_sites ADD COLUMN IF NOT EXISTS contact_handle VARCHAR(120);",
             "ALTER TABLE demo_sites ADD COLUMN IF NOT EXISTS style VARCHAR(64);",
             "ALTER TABLE demo_sites ADD COLUMN IF NOT EXISTS brand_color VARCHAR(16);",
             "ALTER TABLE demo_sites ADD COLUMN IF NOT EXISTS slug VARCHAR(160);",
@@ -243,6 +249,11 @@ async def init_db() -> None:
                             logger.info("Added 'site_audit' column to SQLite leads table")
                         except Exception as e:
                             logger.debug("Notice adding site_audit: %s", e)
+                    if "owner_tg_id" not in existing_lead_cols:
+                        try:
+                            sync_conn.exec_driver_sql("ALTER TABLE leads ADD COLUMN owner_tg_id BIGINT")
+                        except Exception:
+                            pass
                     try:
                         sync_conn.exec_driver_sql("UPDATE leads SET photos = '[]' WHERE photos IS NULL")
                         sync_conn.exec_driver_sql("UPDATE leads SET yandex_reviews = '[]' WHERE yandex_reviews IS NULL")
@@ -288,6 +299,7 @@ async def init_db() -> None:
                         ("credits_balance", "INTEGER DEFAULT 50"),
                         ("referrer_id", "VARCHAR(36)"),
                         ("referral_code", "VARCHAR(32)"),
+                        ("demo_contact_handle", "VARCHAR(120)"),
                     ]
                     for col_name, col_def in new_user_cols:
                         if col_name not in existing_user_cols:
@@ -314,6 +326,7 @@ async def init_db() -> None:
                 existing_dlg_cols = {row[1] for row in res}
                 if existing_dlg_cols:
                     new_dlg_cols = [
+                        ("owner_tg_id", "BIGINT"),
                         ("ai_auto_reply_enabled", "BOOLEAN DEFAULT 0"),
                         ("followup_step", "INTEGER DEFAULT 0"),
                         ("next_followup_at", "DATETIME"),
@@ -331,6 +344,8 @@ async def init_db() -> None:
                         ("slug", "VARCHAR(160)"),
                         ("style", "VARCHAR(64)"),
                         ("brand_color", "VARCHAR(16)"),
+                        ("owner_tg_id", "BIGINT"),
+                        ("contact_handle", "VARCHAR(120)"),
                         ("views_count", "INTEGER DEFAULT 0"),
                         ("last_viewed_at", "DATETIME"),
                         ("preview_image_url", "VARCHAR(500)"),
@@ -338,6 +353,12 @@ async def init_db() -> None:
                     for col_name, col_def in new_demo_cols:
                         if col_name not in existing_demo_cols:
                             sync_conn.exec_driver_sql(f"ALTER TABLE demo_sites ADD COLUMN {col_name} {col_def}")
+
+                # parse_jobs
+                res = sync_conn.exec_driver_sql("PRAGMA table_info(parse_jobs)").fetchall()
+                existing_pj_cols = {row[1] for row in res}
+                if existing_pj_cols and "owner_tg_id" not in existing_pj_cols:
+                    sync_conn.exec_driver_sql("ALTER TABLE parse_jobs ADD COLUMN owner_tg_id BIGINT")
 
                 # outreach_leads
                 res = sync_conn.exec_driver_sql("PRAGMA table_info(outreach_leads)").fetchall()

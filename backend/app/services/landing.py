@@ -59,16 +59,20 @@ MURASAKI_BADGE_SNIPPET = """
 """
 
 
-def inject_murasaki_badge(html_text: str, business_name: str = "") -> str:
-    """Ensures the Murasaki LeadRadar demo badge is injected into HTML before </body>."""
+def inject_murasaki_badge(
+    html_text: str, business_name: str = "", contact_handle: str | None = None
+) -> str:
+    """Ensures the demo preview badge is injected into HTML before </body> with white-label handle."""
     if not html_text:
         return html_text
-    if "Murasaki_website" in html_text:
+    handle = (contact_handle or "").strip().lstrip("@") or "Murasaki_website"
+    if "Murasaki_website" in html_text or f"t.me/{handle}" in html_text:
         return html_text
     safe_name = html.escape(business_name or "бизнеса")
     claim_text = quote(f"Здравствуйте! Хочу забрать и запустить этот сайт для «{business_name or 'моего бизнеса'}».")
     badge = (
         MURASAKI_BADGE_SNIPPET
+        .replace("Murasaki_website", handle)
         .replace("{business_name}", safe_name)
         .replace("{claim_text}", claim_text)
     )
@@ -76,6 +80,16 @@ def inject_murasaki_badge(html_text: str, business_name: str = "") -> str:
     if body_idx != -1:
         return html_text[:body_idx] + badge + "\n" + html_text[body_idx:]
     return html_text + "\n" + badge
+
+
+def rewrite_badge_contact_handle(html_text: str, contact_handle: str | None) -> str:
+    """Replace default Murasaki_website handle in badge with user's white-label handle at serve time."""
+    if not html_text or not contact_handle:
+        return html_text
+    clean = contact_handle.strip().lstrip("@")
+    if not clean:
+        return html_text
+    return html_text.replace("https://t.me/Murasaki_website", f"https://t.me/{clean}")
 
 CITY_PREPOSITIONAL = {
     "Москва": "Москве",
