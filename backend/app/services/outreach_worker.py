@@ -99,6 +99,7 @@ class OutreachWorker:
         self._last_limit_alert: dict[str, datetime] = {}
         self._last_recovery_probe: dict[str, datetime] = {}
         self._last_spambot_check: dict[str, datetime] = {}
+        self._pending_demo_peers: set[int] = set()
         self._stats: dict[str, Any] = {
             "total_sent": 0,
             "total_failed": 0,
@@ -589,6 +590,7 @@ class OutreachWorker:
                                 if row.demo_url:
                                     company_info += f"\n🔗 <b>Демо:</b> {html.escape(row.demo_url)}"
 
+                    from app.services.inbox_service import inbox_service
                     from app.services.lead_notifier import lead_notifier
                     handle_str = f"@{username}" if username else f"id:{sender_id}"
                     alert = (
@@ -598,11 +600,100 @@ class OutreachWorker:
                         f"📩 <b>Сообщение:</b>\n{html.escape(text_body[:1500])}"
                     )
                     await lead_notifier.send_admin_text(alert)
+
+                    # If the lead asks to see a demo and Inbox AI auto-reply is not already handling this peer,
+                    # schedule a delayed human-like demo response automatically.
+                    if sender_id and inbox_service.is_demo_request(text_body):
+                        has_active_ai_dialog = False
+                        async with SessionLocal() as db:
+                            dlg_conds = [Dialog.peer_id == str(sender_id)]
+                            if username:
+                                dlg_conds.append(Dialog.peer_username == username)
+                            active_dlg = await db.scalar(
+                                select(Dialog).where(
+                                    or_(*dlg_conds),
+                                    Dialog.ai_auto_reply_enabled.is_(True),
+                                    Dialog.status == "ai_handling",
+                                )
+                            )
+                            has_active_ai_dialog = active_dlg is not None
+
+                        if not has_active_ai_dialog and int(sender_id) not in self._pending_demo_peers:
+                            asyncio.create_task(
+                                self._send_delayed_outreach_demo(
+                                    client=client,
+                                    peer_entity=sender,
+                                    sender_id=int(sender_id),
+                                )
+                            )
                 except Exception as exc:
                     logger.debug("Reply forwarder notice: %s", exc)
 
         self._userbot_client = client
         return client
+
+    async def _send_delayed_outreach_demo(
+        self,
+        client: Any,
+        peer_entity: Any,
+        sender_id: int,
+    ) -> None:
+        """Wait a random human-like delay and send the lead's demo URL if they requested it."""
+        from app.services.inbox_service import inbox_service
+        from app.services.lead_notifier import lead_notifier
+
+        if sender_id in self._pending_demo_peers:
+            return
+        self._pending_demo_peers.add(sender_id)
+        try:
+            delay = inbox_service.get_demo_delay_seconds()
+            logger.info(
+                "Outreach lead peer=%s requested demo — waiting %.1fs before sending",
+                sender_id,
+                delay,
+            )
+            await asyncio.sleep(delay)
+
+            async with SessionLocal() as db:
+                row = await db.scalar(
+                    select(OutreachLead).where(OutreachLead.tg_user_id == sender_id)
+                )
+                if not row:
+                    return
+
+                demo_url = row.demo_url
+                if not demo_url and row.demo_id:
+                    from app.services.demos import public_demo_url
+                    demo_obj = await db.get(DemoSite, row.demo_id)
+                    if demo_obj:
+                        demo_url = public_demo_url(demo_obj.slug or demo_obj.id)
+                if not demo_url:
+                    _lead_row, built_url, _pitch, _skip = await self._prepare_demo(
+                        db, row, client=client, peer_entity=peer_entity
+                    )
+                    demo_url = built_url
+
+                if not demo_url:
+                    return
+
+                company = row.company_name or "вашего проекта"
+
+            reply_text = (
+                f"Вот ссылка на персональный демо-концепт сайта для «{company}»:\n"
+                f"{demo_url}\n\n"
+                "Посмотрите при случае — если формат подойдёт, можно докрутить под ваш прайс и привязать к домену."
+            )
+            await client.send_message(peer_entity, reply_text, link_preview=False)
+            logger.info("Sent delayed outreach demo to peer=%s after %.1fs", sender_id, delay)
+            await lead_notifier.send_admin_text(
+                f"🤖 <b>Авто-ответ с демо отправлен</b> (через {int(delay)} сек)\n"
+                f"🏢 <b>Компания:</b> {html.escape(company)}\n"
+                f"🔗 <b>Демо:</b> {html.escape(demo_url)}"
+            )
+        except Exception as exc:
+            logger.warning("Delayed outreach demo send failed for peer=%s: %s", sender_id, exc)
+        finally:
+            self._pending_demo_peers.discard(sender_id)
 
     # ── Pipeline Step 2: Replenish Queue ──────────────────────────────────────
 

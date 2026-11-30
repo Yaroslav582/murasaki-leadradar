@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import random
+import re
 from typing import Any, Optional
 
 import httpx
@@ -11,7 +13,7 @@ from sqlalchemy.orm import selectinload
 
 from app.config import settings
 from app.db import SessionLocal
-from app.models import Dialog, Lead, Message, TgAccount, User, utcnow
+from app.models import DemoSite, Dialog, Lead, Message, TgAccount, User, utcnow
 from app.services.account_pool import account_pool
 from app.services.billing import check_and_spend
 from app.services.ai_router import ask_ai
@@ -24,14 +26,85 @@ DEAL_TRIGGERS = [
     "договор", "заказ", "купить", "готов работать", "бриф", "тз",
 ]
 
+DEMO_NEGATIVE_PATTERNS = (
+    "не надо", "не нужно", "не интересно", "не интересует",
+    "без демо", "не присылай", "не скидывай", "не отправляй",
+    "спам", "отстань", "удалите",
+)
+
+DEMO_NOUN_KEYWORDS = (
+    "демо", "demo", "макет", "прототип", "концепт", "пример", "образц", "вариант",
+)
+
+DEMO_ACTION_KEYWORDS = (
+    "покажи", "покажите", "скинь", "скиньте", "пришли", "пришлите",
+    "отправь", "отправьте", "сбрось", "сбросьте", "посмотреть", "глянуть", "ссылк",
+)
+
 
 class InboxService:
     """Unified Inbox service coordinating cross-account dialogues and AI closing assistant."""
+
+    DEMO_REPLY_DELAY_MIN_SEC = 45.0
+    DEMO_REPLY_DELAY_MAX_SEC = 180.0
+
+    def __init__(self) -> None:
+        self._pending_demo_dialogs: set[str] = set()
 
     def check_deal_signals(self, text: str) -> bool:
         """Analyzes text for commercial buying intent and deal closing signals."""
         lower = text.lower()
         return any(trigger in lower for trigger in DEAL_TRIGGERS)
+
+    def is_demo_request(self, text: str) -> bool:
+        """Return True if the client is asking to see a demo / example / prototype."""
+        lower = (text or "").strip().lower()
+        if not lower:
+            return False
+        if any(neg in lower for neg in DEMO_NEGATIVE_PATTERNS):
+            return False
+        has_noun = any(kw in lower for kw in DEMO_NOUN_KEYWORDS)
+        has_action = any(kw in lower for kw in DEMO_ACTION_KEYWORDS)
+        if has_noun:
+            return True
+        if has_action and (len(lower) <= 80 or "сайт" in lower or "работ" in lower):
+            return True
+        return False
+
+    def get_demo_delay_seconds(self) -> float:
+        """Random human-like delay (seconds) before sending a requested demo."""
+        return random.uniform(self.DEMO_REPLY_DELAY_MIN_SEC, self.DEMO_REPLY_DELAY_MAX_SEC)
+
+    @staticmethod
+    def _clean_url_punctuation(text: str, url: str) -> str:
+        if not url or url not in text:
+            return text
+        return re.sub(rf"({re.escape(url)})[.,;:!?)\]]+", r"\1", text)
+
+    async def ensure_lead_demo_url(self, session: AsyncSession, lead: Lead) -> str | None:
+        """Return public demo URL for the lead, generating a DemoSite on demand if missing."""
+        from app.services.demos import create_demo, public_demo_url
+
+        demo: DemoSite | None = None
+        if lead.demo_id:
+            demo = await session.get(DemoSite, lead.demo_id)
+        if demo is None:
+            res = await session.execute(
+                select(DemoSite)
+                .where(DemoSite.lead_id == lead.id)
+                .order_by(DemoSite.created_at.desc())
+                .limit(1)
+            )
+            demo = res.scalars().first()
+
+        if demo is None:
+            demo = await create_demo(session, lead)
+            lead.demo_id = demo.id
+            session.add(lead)
+            await session.commit()
+
+        identifier = getattr(demo, "slug", None) or demo.id
+        return public_demo_url(identifier)
 
     async def notify_owner_deal(
         self, dialog: Dialog, lead_name: str, client_message: str
@@ -66,9 +139,9 @@ class InboxService:
             logger.warning("Failed to send bot deal notification: %s", e)
 
     async def generate_ai_reply(
-        self, session: AsyncSession, dialog_id: str
+        self, session: AsyncSession, dialog_id: str, demo_requested: bool = False
     ) -> dict[str, Any]:
-        """Generates AI assistant reply to qualify lead and send portfolio."""
+        """Generates AI assistant reply to qualify lead, send demo when asked, and close deal."""
         dialog = await session.get(Dialog, dialog_id)
         if not dialog:
             raise ValueError("Диалог не найден")
@@ -88,6 +161,7 @@ class InboxService:
             return {"message_id": None, "text": "", "status": dialog.status, "is_deal": False}
 
         # Fetch lead details if available
+        lead: Lead | None = None
         lead_name = "бизнес"
         lead_site_status = "нет сайта"
         if dialog.lead_id:
@@ -137,29 +211,65 @@ class InboxService:
 
         history_text = "\n".join(history_lines) if history_lines else "Диалог только начат."
 
+        last_client_msg = next((m.text for m in reversed(messages) if m.direction == "in"), "")
+        wants_demo = demo_requested or self.is_demo_request(last_client_msg)
+
+        demo_url: str | None = None
+        if wants_demo and lead is not None:
+            try:
+                demo_url = await self.ensure_lead_demo_url(session, lead)
+            except Exception as demo_err:
+                logger.warning("Failed to prepare demo for lead %s: %s", lead.id, demo_err)
+
         portfolio_url = settings.telegram_portfolio_url or ""
         portfolio_ref = f"Портфолио: {portfolio_url}. " if portfolio_url else ""
 
-        system_prompt = (
-            "Ты — профессиональный менеджер по продажам веб-студии. "
-            "Твоя задача — вежливо, уверенно и кратко квалифицировать клиента, "
-            f"{portfolio_ref}"
-            "и договориться о созвоне или демонстрации. "
-            "Отвечай естественным языком, без канцеляризмов, максимум 2-3 коротких предложения."
-        )
-
-        user_prompt = (
-            f"Контекст лида: компания '{lead_name}', статус: {lead_site_status}.\n"
-            f"История диалога:\n{history_text}\n\n"
-            "Напиши ответное сообщение от лица менеджера:"
-        )
+        if demo_url:
+            system_prompt = (
+                "Ты — веб-разработчик / менеджер веб-студии. Клиент попросил показать демо-версию сайта. "
+                "Коротко и естественно (2-3 предложения) отправь ему ссылку на готовое демо для его компании. "
+                "ОБЯЗАТЕЛЬНО вынеси ссылку на ОТДЕЛЬНУЮ строку и НЕ ставь после неё точку или скобку. "
+                "В конце спокойно спроси, как ему формат и что хочется доработать."
+            )
+            user_prompt = (
+                f"Компания: '{lead_name}', статус: {lead_site_status}.\n"
+                f"Ссылка на персональное демо: {demo_url}\n"
+                f"История диалога:\n{history_text}\n\n"
+                "Напиши ответное сообщение со ссылкой на демо:"
+            )
+        else:
+            system_prompt = (
+                "Ты — профессиональный менеджер по продажам веб-студии. "
+                "Твоя задача — вежливо, уверенно и кратко квалифицировать клиента, "
+                f"{portfolio_ref}"
+                "и договориться о созвоне или демонстрации. "
+                "Отвечай естественным языком, без канцеляризмов, максимум 2-3 коротких предложения."
+            )
+            user_prompt = (
+                f"Контекст лида: компания '{lead_name}', статус: {lead_site_status}.\n"
+                f"История диалога:\n{history_text}\n\n"
+                "Напиши ответное сообщение от лица менеджера:"
+            )
 
         try:
             ai_text = await ask_ai(user_prompt, system_prompt=system_prompt, task_type="smart", max_tokens=500, temperature=0.7)
             if not ai_text or len(ai_text.strip()) < 5:
-                ai_text = "Здравствуйте! Ознакомились с вашей задачей. Подскажите, когда вам удобно обсудить детали проекта?"
+                ai_text = ""
         except Exception as e:
             logger.info("AI reply fallback to template: %s", e)
+            ai_text = ""
+
+        if demo_url:
+            if not ai_text:
+                ai_text = (
+                    f"Вот персональный демо-концепт сайта для «{lead_name}»:\n"
+                    f"{demo_url}\n\n"
+                    "Посмотрите при случае — если формат зайдёт, докрутим под ваши услуги и привяжем к домену."
+                )
+            elif demo_url not in ai_text:
+                ai_text = f"{ai_text.strip()}\n\n{demo_url}"
+            ai_text = self._clean_url_punctuation(ai_text.strip(), demo_url)
+        elif not ai_text:
             ai_text = "Здравствуйте! С удовольствием поможем вам с реализацией проекта. Подскажите, когда вам удобно обсудить детали?"
 
         ai_text = ai_text.strip()
@@ -214,7 +324,9 @@ class InboxService:
         }
 
     async def handle_incoming_auto_reply(self, dialog_id: str, client_text: str) -> None:
-        """Processes incoming client message and triggers AI reply if enabled for this chat."""
+        """Processes incoming client message and triggers AI reply (with random delay for demo requests)."""
+        demo_requested = self.is_demo_request(client_text)
+
         async with SessionLocal() as session:
             dialog = await session.get(Dialog, dialog_id)
             if not dialog:
@@ -239,14 +351,50 @@ class InboxService:
                 await session.commit()
                 return
 
-            # Human delay before responding (2.0 - 4.0s)
-            await asyncio.sleep(2.5)
+            if not demo_requested:
+                # Normal reply: short human pause (2.5s)
+                await asyncio.sleep(2.5)
+                try:
+                    await self.generate_ai_reply(session, dialog_id, demo_requested=False)
+                    logger.info("Sent automated AI reply to dialog %s", dialog_id)
+                except Exception as e:
+                    logger.error("Failed auto AI reply for dialog %s: %s", dialog_id, e)
+                return
 
-            try:
-                await self.generate_ai_reply(session, dialog_id)
-                logger.info("Sent automated AI reply to dialog %s", dialog_id)
-            except Exception as e:
-                logger.error("Failed auto AI reply for dialog %s: %s", dialog_id, e)
+        # Demo requested: prevent duplicate scheduled sends for the same dialog
+        if dialog_id in self._pending_demo_dialogs:
+            logger.info("Delayed demo reply already pending for dialog %s", dialog_id)
+            return
+
+        self._pending_demo_dialogs.add(dialog_id)
+        try:
+            delay = self.get_demo_delay_seconds()
+            logger.info(
+                "Lead requested demo in dialog %s — scheduling reply in %.1f seconds",
+                dialog_id,
+                delay,
+            )
+            await asyncio.sleep(delay)
+
+            async with SessionLocal() as fresh_session:
+                fresh_dialog = await fresh_session.get(Dialog, dialog_id)
+                if (
+                    not fresh_dialog
+                    or not fresh_dialog.ai_auto_reply_enabled
+                    or fresh_dialog.status in ("deal", "manual")
+                ):
+                    logger.info(
+                        "Delayed demo reply cancelled for dialog %s: state changed during wait",
+                        dialog_id,
+                    )
+                    return
+
+                await self.generate_ai_reply(fresh_session, dialog_id, demo_requested=True)
+                logger.info("Sent delayed demo reply to dialog %s after %.1fs", dialog_id, delay)
+        except Exception as e:
+            logger.error("Failed delayed demo reply for dialog %s: %s", dialog_id, e)
+        finally:
+            self._pending_demo_dialogs.discard(dialog_id)
 
 
 inbox_service = InboxService()
